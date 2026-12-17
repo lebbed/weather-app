@@ -214,6 +214,7 @@
         .current { margin-top: 20px; }
         .city-name { font-size: 22px; color: var(--text-primary); margin: 5px 0; }
         .city-time { font-size: 18px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; }
+        .city-date { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; text-transform: capitalize; }
         .icon { font-size: 90px; margin: 10px 0; line-height: 1; }
         .temp { font-size: 64px; font-weight: bold; color: var(--text-primary); margin: 5px 0; }
         .desc { font-size: 20px; color: var(--text-secondary); font-weight: 500; margin-bottom: 15px; }
@@ -501,7 +502,17 @@
             }).format(new Date());
         } catch { return '--:--'; }
     }
-
+function getLocalDate(timezone) {
+    try {
+        return new Intl.DateTimeFormat('ru-RU', {
+            timeZone: timezone,
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).format(new Date());
+    } catch { return '--'; }
+}
     function formatSunTime(isoString, timezone) {
         try {
             const date = new Date(isoString);
@@ -1041,6 +1052,7 @@
         ` : '';
 
         const localTime = getLocalTime(timezone);
+        const localDate = getLocalDate(timezone);
         const aqiHTML = renderAQIBlock(airQuality);
         const precipHTML = renderPrecipitationBlock(hourly, timezone);
         const tempChartHTML = renderTemperatureChart(hourly, timezone);
@@ -1055,6 +1067,7 @@
             <div class="current">
                 <div class="city-name">${cityName}</div>
                 <div class="city-time">🕐 ${localTime}</div>
+                <div class="city-date">📅 ${localDate}</div>
                 <div class="icon">${info.emoji}</div>
                 <div class="temp">${temp > 0 ? '+' : ''}${temp}°C</div>
                 <div class="desc">${info.desc}</div>
