@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Погода">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Прогноз погоды с графиками, качеством воздуха и уведомлениями">
+       <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>🌤 Погода</title>
     
     <!-- PWA Manifest (встроенный) -->
@@ -376,7 +377,7 @@
 
 <div class="weather-card">
     <button class="install-btn" id="installBtn" onclick="installPWA()" title="Установить приложение">📲</button>
-    <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+       <button class="theme-toggle" onclick="vibrate('soft'); toggleTheme()" title="Переключить тему">🌙</button>
     <h2>🌤 Погода</h2>
 
     <div id="favoritesBlock" class="favorites" style="display: none;">
@@ -387,11 +388,11 @@
     <div class="input-wrapper">
         <div class="input-row">
             <input type="text" id="cityInput" placeholder="Введите город (напр., Москва)" autocomplete="off">
-            <button onclick="getWeatherByCity()">Найти</button>
+               <button onclick="vibrate('light'); getWeatherByCity()">Найти</button>
         </div>
         <div id="autocompleteList" class="autocomplete-list"></div>
     </div>
-    <button class="geo-btn" onclick="getWeatherByGeo()">📍 Моё местоположение</button>
+       <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
     
     <div id="result"></div>
 </div>
@@ -407,7 +408,15 @@
     'fog':         'fog.jpg'
 };
     const DEFAULT_BG = 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80';
-
+   // Инициализация Telegram и функция вибрации
+   const tg = window.Telegram.WebApp;
+   if (tg) { tg.ready(); tg.expand(); } // Разворачиваем приложение на весь экран
+   
+   function vibrate(style = 'light') {
+       if (tg && tg.HapticFeedback) {
+           tg.HapticFeedback.impactOccurred(style);
+       }
+   }
     const STORAGE_KEY = 'weather_favorites';
     let currentLocation = null;
     let draggedElement = null;
@@ -551,9 +560,9 @@ function getLocalDate(timezone) {
             const time = getLocalTime(f.timezone);
             return `
                 <div class="fav-chip" draggable="true" data-index="${index}">
-                    <span class="fav-name" onclick="loadFavorite(${f.lat}, ${f.lon}, '${f.name.replace(/'/g, "\\'")}', '${f.timezone}')">${f.name}</span>
+                    <span class="fav-name" onclick="vibrate('soft'); loadFavorite(${f.lat}, ${f.lon}, '${f.name.replace(/'/g, "\\'")}', '${f.timezone}')">${f.name}</span>
                     <span class="fav-time" data-timezone="${f.timezone}">${time}</span>
-                    <button class="fav-remove" onclick="event.stopPropagation(); removeFavorite(${f.lat}, ${f.lon})" title="Удалить">✕</button>
+                    <button class="fav-remove" onclick="event.stopPropagation(); vibrate('rigid'); removeFavorite(${f.lat}, ${f.lon})" title="Удалить">✕</button>
                 </div>
             `;
         }).join('');
