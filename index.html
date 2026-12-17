@@ -162,6 +162,8 @@
         }
         button:hover { background: var(--accent-hover); }
         .geo-btn { width: 100%; background: #4facfe; margin-bottom: 15px; }
+        .share-btn { width: 100%; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #333; margin-bottom: 15px; }
+.share-btn:hover { background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%); }
         .geo-btn:hover { background: #00f2fe; color: #333; }
 
         .autocomplete-list {
@@ -393,6 +395,7 @@
         <div id="autocompleteList" class="autocomplete-list"></div>
     </div>
        <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
+    <button class="share-btn" onclick="vibrate('medium'); shareWeather()" id="shareBtn" style="display:none;">📤 Поделиться</button>
     
     <div id="result"></div>
 </div>
@@ -419,6 +422,7 @@
    }
     const STORAGE_KEY = 'weather_favorites';
     let currentLocation = null;
+    window.lastWeatherData = null;
     let draggedElement = null;
     let searchTimeout = null;
     let autocompleteResults = [];
@@ -1016,6 +1020,7 @@ function getLocalDate(timezone) {
 
     function renderWeather(data, cityName, timezone) {
         const current = data.current;
+        window.lastWeatherData = data;
         const daily = data.daily;
         const hourly = data.hourly;
         const airQuality = data.airQuality;
@@ -1052,7 +1057,8 @@ function getLocalDate(timezone) {
                 </div>
             `;
         }
-
+// Показываем кнопку "Поделиться"
+document.getElementById('shareBtn').style.display = 'block';
         const favBtn = currentLocation ? `
             <button class="fav-btn ${isFavorite(currentLocation.lat, currentLocation.lon) ? 'added' : ''}" 
                     onclick="toggleFavorite()">
@@ -1110,7 +1116,36 @@ function getLocalDate(timezone) {
             </div>
         `;
     }
-
+function shareWeather() {
+    if (!currentLocation) return;
+    
+    const current = window.lastWeatherData?.current;
+    if (!current) return;
+    
+    const temp = Math.round(current.temperature_2m);
+    const info = getWeatherInfo(current.weathercode);
+    const cityName = currentLocation.name;
+    
+    // Формируем красивый текст
+    const shareText = `🌤 Погода в ${cityName}\n\n${info.emoji} ${info.desc}\n🌡 ${temp > 0 ? '+' : ''}${temp}°C\n\nОткрыть приложение: ${window.location.href}`;
+    
+    // Пробуем нативное "Поделиться" (работает на телефонах)
+    if (navigator.share) {
+        navigator.share({
+            title: `Погода в ${cityName}`,
+            text: shareText,
+            url: window.location.href
+        }).catch(err => console.log('Share canceled'));
+    } else {
+        // Если не доступно - копируем в буфер
+        navigator.clipboard.writeText(shareText).then(() => {
+            vibrate('success');
+            alert('✅ Скопировано! Теперь вставьте в чат.');
+        }).catch(() => {
+            alert('Не удалось скопировать. Текст: ' + shareText);
+        });
+    }
+}
     function toggleFavorite() {
         if (!currentLocation) return;
         if (isFavorite(currentLocation.lat, currentLocation.lon)) {
