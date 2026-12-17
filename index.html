@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#764ba2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Погода">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Прогноз погоды с графиками, качеством воздуха и уведомлениями">
+    <title>🌤 Погода</title>
+    
+    <!-- PWA Manifest (встроенный) -->
+    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"Погода","short_name":"Погода","description":"Прогноз погоды","start_url":"./weather.html","display":"standalone","orientation":"portrait","background_color":"%231a1a2e","theme_color":"%23764ba2","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23667eea%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23764ba2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22100%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 font-size=%22300%22 text-anchor=%22middle%22%3E☀️%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+    
+    <!-- Иконки для iOS и Android -->
+    <link rel="apple-touch-icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0%25" y1="0%25" x2="100%25" y2="100%25"%3E%3Cstop offset="0%25" stop-color="%23667eea"/%3E%3Cstop offset="100%25" stop-color="%23764ba2"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="512" height="512" rx="100" fill="url(%23g)"/%3E%3Ctext x="50%25" y="55%25" font-size="300" text-anchor="middle"%3E☀️%3C/text%3E%3C/svg%3E'>
+    <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Crect width="512" height="512" rx="100" fill="%23764ba2"/%3E%3Ctext x="50%25" y="55%25" font-size="300" text-anchor="middle"%3E☀️%3C/text%3E%3C/svg%3E'>
+    
+    <style>
+        * { box-sizing: border-box; }
+        :root {
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --text-primary: #333;
+            --text-secondary: #555;
+            --text-muted: #888;
+            --border-color: #e0e0e0;
+            --bg-soft: #f5f7fa;
+            --accent: #764ba2;
+            --accent-hover: #5a3780;
+            --shadow: rgba(0,0,0,0.3);
+        }
+        body.dark-theme {
+            --bg-card: rgba(20, 20, 30, 0.88);
+            --text-primary: #eee;
+            --text-secondary: #bbb;
+            --text-muted: #999;
+            --border-color: #444;
+            --bg-soft: rgba(40, 40, 55, 0.7);
+            --accent: #b088e0;
+            --accent-hover: #9b6fd1;
+            --shadow: rgba(0,0,0,0.6);
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            background-color: #1a1a2e;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            transition: background-image 1.5s ease;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 0;
+            pointer-events: none;
+            transition: background 1s ease;
+        }
+        body.dark-theme::before { background: rgba(0, 0, 0, 0.55); }
+
+        .weather-animation {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .weather-card {
+            position: relative; z-index: 1;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px var(--shadow);
+            text-align: center;
+            width: 100%;
+            max-width: 420px;
+            margin-top: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .theme-toggle {
+            position: absolute; top: 15px; right: 15px;
+            background: var(--bg-soft); border: none;
+            width: 40px; height: 40px; border-radius: 50%;
+            font-size: 20px; cursor: pointer; transition: 0.3s; z-index: 10;
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(20deg); }
+
+        /* Кнопка установки PWA */
+        .install-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 2px 10px rgba(67, 233, 123, 0.4);
+        }
+        .install-btn.visible { display: block; }
+        .install-btn:hover { transform: scale(1.1); }
+
+        .rain-drop {
+            position: absolute; width: 2px; height: 20px;
+            background: linear-gradient(transparent, rgba(255,255,255,0.6));
+            animation: rainFall linear infinite;
+        }
+        @keyframes rainFall {
+            0% { transform: translateY(-100vh); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0.3; }
+        }
+        .snowflake {
+            position: absolute; color: white; font-size: 16px;
+            animation: snowFall linear infinite; opacity: 0.8;
+        }
+        @keyframes snowFall {
+            0% { transform: translateY(-100vh) translateX(0) rotate(0deg); }
+            100% { transform: translateY(100vh) translateX(50px) rotate(360deg); }
+        }
+        .lightning {
+            position: absolute; width: 100%; height: 100%;
+            background: white; opacity: 0;
+            animation: lightningFlash 4s infinite;
+        }
+        @keyframes lightningFlash {
+            0%, 95%, 100% { opacity: 0; }
+            96%, 97% { opacity: 0.8; }
+        }
+
+        h2 { margin: 0 0 20px; color: var(--text-primary); }
+        .input-wrapper { position: relative; margin-bottom: 10px; }
+        .input-row { display: flex; gap: 8px; }
+        input {
+            flex: 1; padding: 12px;
+            border: 2px solid var(--border-color); border-radius: 10px;
+            font-size: 16px; outline: none;
+            background: var(--bg-card); color: var(--text-primary);
+        }
+        input:focus { border-color: var(--accent); }
+        button {
+            padding: 12px 16px; background: var(--accent); color: white;
+            border: none; border-radius: 10px; font-size: 15px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: var(--accent-hover); }
+        .geo-btn { width: 100%; background: #4facfe; margin-bottom: 15px; }
+        .geo-btn:hover { background: #00f2fe; color: #333; }
+
+        .autocomplete-list {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: var(--bg-card); border: 2px solid var(--border-color);
+            border-top: none; border-radius: 0 0 10px 10px;
+            max-height: 200px; overflow-y: auto; z-index: 100;
+            display: none; box-shadow: 0 5px 15px var(--shadow);
+        }
+        .autocomplete-list.active { display: block; }
+        .autocomplete-item {
+            padding: 10px 12px; text-align: left; cursor: pointer;
+            color: var(--text-primary); border-bottom: 1px solid var(--border-color);
+            transition: 0.15s;
+        }
+        .autocomplete-item:last-child { border-bottom: none; }
+        .autocomplete-item:hover, .autocomplete-item.selected { background: var(--bg-soft); }
+        .autocomplete-item .city-name { font-weight: 500; }
+        .autocomplete-item .country { font-size: 12px; color: var(--text-muted); margin-left: 6px; }
+
+        .favorites { margin-bottom: 20px; text-align: left; }
+        .favorites-title {
+            font-size: 14px; color: var(--text-muted); margin-bottom: 8px;
+            font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .favorites-list { display: flex; flex-wrap: wrap; gap: 8px; }
+        .fav-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: linear-gradient(135deg, #764ba2, #4facfe);
+            color: white; padding: 8px 12px; border-radius: 20px;
+            font-size: 14px; cursor: grab; transition: 0.2s;
+            border: none; user-select: none;
+        }
+        .fav-chip:active { cursor: grabbing; }
+        .fav-chip.dragging { opacity: 0.5; transform: scale(0.95); }
+        .fav-chip.drag-over { transform: scale(1.05); box-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        .fav-chip .fav-name { font-weight: 500; }
+        .fav-chip .fav-time { font-size: 11px; opacity: 0.9; margin-left: 4px; white-space: nowrap; }
+        .fav-chip .fav-remove {
+            background: rgba(255,255,255,0.3); border: none; color: white;
+            width: 20px; height: 20px; border-radius: 50%; cursor: pointer;
+            font-size: 12px; padding: 0; display: flex; align-items: center; justify-content: center;
+        }
+        .fav-chip .fav-remove:hover { background: #e74c3c; }
+
+        .fav-btn { width: 100%; margin-top: 15px; background: #f39c12; }
+        .fav-btn:hover { background: #e67e22; }
+        .fav-btn.added { background: #27ae60; }
+        .fav-btn.added:hover { background: #e74c3c; }
+
+        .current { margin-top: 20px; }
+        .city-name { font-size: 22px; color: var(--text-primary); margin: 5px 0; }
+        .city-time { font-size: 18px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; }
+        .icon { font-size: 90px; margin: 10px 0; line-height: 1; }
+        .temp { font-size: 64px; font-weight: bold; color: var(--text-primary); margin: 5px 0; }
+        .desc { font-size: 20px; color: var(--text-secondary); font-weight: 500; margin-bottom: 15px; }
+
+        .precip-warning {
+            margin-top: 15px; padding: 12px 15px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            border-left: 4px solid #e74c3c; border-radius: 10px;
+            text-align: left; display: flex; align-items: center; gap: 10px;
+            animation: pulseWarning 2s ease-in-out infinite;
+        }
+        @keyframes pulseWarning {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(231, 76, 60, 0); }
+        }
+        .precip-warning-icon { font-size: 28px; }
+        .precip-warning-text { flex: 1; }
+        .precip-warning-title { font-weight: bold; color: #c0392b; font-size: 14px; }
+        .precip-warning-desc { font-size: 13px; color: #7f241c; margin-top: 2px; }
+
+        .details {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 20px; padding: 15px; background: var(--bg-soft); border-radius: 12px;
+        }
+        .detail-item { text-align: center; padding: 8px; }
+        .detail-label { font-size: 13px; color: var(--text-muted); }
+        .detail-value { font-size: 18px; font-weight: bold; color: var(--text-primary); margin-top: 3px; }
+
+        .sun-info {
+            margin-top: 20px; padding: 15px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 12px; display: flex; justify-content: space-around; align-items: center;
+        }
+        .sun-item { text-align: center; }
+        .sun-icon { font-size: 36px; margin-bottom: 5px; }
+        .sun-time { font-size: 20px; font-weight: bold; color: #333; }
+        .sun-label { font-size: 12px; color: #666; margin-top: 3px; }
+        .daylight {
+            margin-top: 15px; padding: 12px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 12px; text-align: center;
+        }
+        .daylight-label { font-size: 13px; color: #666; margin-bottom: 5px; }
+        .daylight-value { font-size: 24px; font-weight: bold; color: #333; }
+
+        .aqi-block { margin-top: 20px; padding: 15px; border-radius: 12px; text-align: center; color: white; }
+        .aqi-good      { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .aqi-fair      { background: linear-gradient(135deg, #f7d94e 0%, #f0c419 100%); color: #333; }
+        .aqi-moderate  { background: linear-gradient(135deg, #f7a44e 0%, #f07c19 100%); }
+        .aqi-poor      { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        .aqi-very-poor { background: linear-gradient(135deg, #8e44ad 0%, #5e3370 100%); }
+        .aqi-hazardous { background: linear-gradient(135deg, #7e0d0d 0%, #3d0000 100%); }
+        .aqi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .aqi-title { font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .aqi-value { font-size: 36px; font-weight: bold; }
+        .aqi-status { font-size: 16px; font-weight: 500; margin-bottom: 10px; }
+        .aqi-pollutants {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.2); border-radius: 8px;
+        }
+        .pollutant { text-align: center; }
+        .pollutant-name { font-size: 10px; opacity: 0.9; }
+        .pollutant-value { font-size: 13px; font-weight: bold; margin-top: 2px; }
+
+        .precipitation-block {
+            margin-top: 20px; padding: 15px;
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+            border-radius: 12px;
+        }
+        .precipitation-title {
+            font-size: 14px; font-weight: bold; color: #333;
+            margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .precipitation-hours { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 5px; }
+        .precipitation-hours::-webkit-scrollbar { height: 4px; }
+        .precipitation-hours::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 2px; }
+        .precip-hour {
+            flex: 0 0 auto; min-width: 44px; background: rgba(255,255,255,0.4);
+            padding: 8px 4px; border-radius: 8px; text-align: center;
+        }
+        .precip-hour.now { background: rgba(255,255,255,0.9); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+        .precip-time { font-size: 11px; color: #333; font-weight: bold; }
+        .precip-icon { font-size: 18px; margin: 4px 0; }
+        .precip-value { font-size: 12px; color: #333; font-weight: bold; }
+
+        .temp-chart-block, .precip-chart-block {
+            margin-top: 20px; padding: 15px;
+            background: var(--bg-soft); border-radius: 12px;
+        }
+        .temp-chart-title, .precip-chart-title {
+            font-size: 14px; font-weight: bold; color: var(--text-primary);
+            margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left;
+        }
+        .temp-chart-summary, .precip-chart-summary {
+            display: flex; justify-content: space-around; margin-bottom: 10px;
+            font-size: 13px; color: var(--text-secondary);
+        }
+        .temp-chart-summary span, .precip-chart-summary span { font-weight: bold; }
+        .temp-chart-summary .min-temp { color: #3498db; }
+        .temp-chart-summary .max-temp { color: #e74c3c; }
+        .precip-chart-summary .total-precip { color: #3498db; }
+        .temp-chart-svg, .precip-chart-svg { width: 100%; height: 180px; display: block; }
+        .chart-line {
+            fill: none; stroke: url(#tempGradient); stroke-width: 2.5;
+            stroke-linecap: round; stroke-linejoin: round;
+            animation: drawLine 1.5s ease-out forwards;
+        }
+        .chart-area { fill: url(#areaGradient); opacity: 0; animation: fadeIn 1s ease-out 0.5s forwards; }
+        .chart-point { fill: white; stroke: #764ba2; stroke-width: 2; opacity: 0; animation: fadeIn 0.5s ease-out forwards; }
+        .chart-point.now {
+            fill: #764ba2; stroke: white; stroke-width: 3;
+            filter: drop-shadow(0 0 4px rgba(118, 75, 162, 0.6));
+        }
+        .chart-label { font-size: 9px; fill: var(--text-muted); text-anchor: middle; }
+        .chart-temp-label { font-size: 10px; font-weight: bold; fill: var(--text-primary); text-anchor: middle; }
+        .chart-now-line { stroke: #764ba2; stroke-width: 1; stroke-dasharray: 3,3; opacity: 0.5; }
+        .precip-bar { fill: url(#precipGradient); animation: growBar 1s ease-out forwards; transform-origin: bottom; }
+        @keyframes drawLine {
+            from { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+            to { stroke-dasharray: 1000; stroke-dashoffset: 0; }
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+        .forecast { margin-top: 25px; display: flex; justify-content: space-between; gap: 6px; }
+        .forecast-day {
+            flex: 1; background: var(--bg-soft); padding: 10px 4px;
+            border-radius: 12px; text-align: center;
+        }
+        .forecast-day .day-name { font-size: 12px; color: var(--text-muted); font-weight: bold; }
+        .forecast-day .day-icon { font-size: 28px; margin: 5px 0; }
+        .forecast-day .day-temp { font-size: 13px; color: var(--text-primary); }
+        .forecast-day .day-temp .min { color: var(--text-muted); }
+
+        .error { color: #e74c3c; font-weight: bold; margin-top: 15px; }
+        .loading { color: var(--text-muted); margin-top: 15px; }
+        
+        /* Индикатор офлайн-режима */
+        .offline-banner {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: #e74c3c;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 1000;
+            display: none;
+        }
+        .offline-banner.visible { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="offline-banner" id="offlineBanner">⚠️ Нет соединения с интернетом. Показаны сохранённые данные.</div>
+
+<div class="weather-animation" id="weatherAnimation"></div>
+
+<div class="weather-card">
+    <button class="install-btn" id="installBtn" onclick="installPWA()" title="Установить приложение">📲</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+    <h2>🌤 Погода</h2>
+
+    <div id="favoritesBlock" class="favorites" style="display: none;">
+        <div class="favorites-title">⭐ Избранные города <span style="font-size:11px;opacity:0.7">(перетащите для изменения порядка)</span></div>
+        <div id="favoritesList" class="favorites-list"></div>
+    </div>
+    
+    <div class="input-wrapper">
+        <div class="input-row">
+            <input type="text" id="cityInput" placeholder="Введите город (напр., Москва)" autocomplete="off">
+            <button onclick="getWeatherByCity()">Найти</button>
+        </div>
+        <div id="autocompleteList" class="autocomplete-list"></div>
+    </div>
+    <button class="geo-btn" onclick="getWeatherByGeo()">📍 Моё местоположение</button>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+    const WEATHER_BACKGROUNDS = {
+    'clear-day':  'clear-day.jpg',
+    'clear-night': 'clear-night.jpg',
+    'cloudy':      'cloudy.jpg',
+    'rain':        'rain.jpg',
+    'snow':        'snow.jpg',
+    'storm':       'storm.jpg',
+    'fog':         'fog.jpg'
+};
+    const DEFAULT_BG = 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80';
+
+    const STORAGE_KEY = 'weather_favorites';
+    let currentLocation = null;
+    let draggedElement = null;
+    let searchTimeout = null;
+    let autocompleteResults = [];
+    let selectedAutocompleteIndex = -1;
+    let deferredPrompt = null;
+
+    // ===== РЕГИСТРАЦИЯ SERVICE WORKER =====
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW зарегистрирован:', reg.scope))
+            .catch(err => console.log('SW ошибка:', err));
+    }
+
+    // ===== КНОПКА УСТАНОВКИ PWA =====
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBtn').classList.add('visible');
+    });
+
+    async function installPWA() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            document.getElementById('installBtn').classList.remove('visible');
+        }
+        deferredPrompt = null;
+    }
+
+    // Индикатор офлайн-режима
+    window.addEventListener('online', () => document.getElementById('offlineBanner').classList.remove('visible'));
+    window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('visible'));
+    if (!navigator.onLine) document.getElementById('offlineBanner').classList.add('visible');
+
+    function setBackground(weatherCode, isDay) {
+        const info = getWeatherInfo(weatherCode);
+        let themeKey = info.theme;
+        if (themeKey === 'clear') themeKey = isDay ? 'clear-day' : 'clear-night';
+        const bgUrl = WEATHER_BACKGROUNDS[themeKey] || DEFAULT_BG;
+        document.body.style.backgroundImage = `url('${bgUrl}')`;
+    }
+
+    function initTheme() {
+        const saved = localStorage.getItem('weather_theme');
+        if (saved === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+    }
+    function toggleTheme() {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        localStorage.setItem('weather_theme', isDark ? 'dark' : 'light');
+        document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function getFavorites() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+        catch { return []; }
+    }
+    function saveFavorites(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+    function addFavorite(location) {
+        const list = getFavorites();
+        if (list.some(f => f.lat === location.lat && f.lon === location.lon)) return;
+        list.push(location);
+        saveFavorites(list);
+        renderFavorites();
+    }
+    function removeFavorite(lat, lon) {
+        const list = getFavorites().filter(f => !(f.lat === lat && f.lon === lon));
+        saveFavorites(list);
+        renderFavorites();
+    }
+    function isFavorite(lat, lon) {
+        return getFavorites().some(f => f.lat === lat && f.lon === lon);
+    }
+    function reorderFavorites(fromIndex, toIndex) {
+        const list = getFavorites();
+        const [moved] = list.splice(fromIndex, 1);
+        list.splice(toIndex, 0, moved);
+        saveFavorites(list);
+        renderFavorites();
+    }
+
+    function getLocalTime(timezone) {
+        try {
+            return new Intl.DateTimeFormat('ru-RU', {
+                timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(new Date());
+        } catch { return '--:--'; }
+    }
+
+    function formatSunTime(isoString, timezone) {
+        try {
+            const date = new Date(isoString);
+            return new Intl.DateTimeFormat('ru-RU', {
+                timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(date);
+        } catch { return '--:--'; }
+    }
+
+    function calculateDaylight(sunrise, sunset) {
+        try {
+            const diffMs = new Date(sunset) - new Date(sunrise);
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            return `${hours}ч ${minutes}мин`;
+        } catch { return '--'; }
+    }
+
+    function getAQIInfo(aqi) {
+        if (aqi == null || isNaN(aqi)) return { status: 'Нет данных', class: 'aqi-good' };
+        if (aqi <= 20) return { status: 'Хорошее', class: 'aqi-good' };
+        if (aqi <= 40) return { status: 'Умеренное', class: 'aqi-fair' };
+        if (aqi <= 60) return { status: 'Плохо для чувствительных', class: 'aqi-moderate' };
+        if (aqi <= 80) return { status: 'Плохое', class: 'aqi-poor' };
+        if (aqi <= 100) return { status: 'Очень плохое', class: 'aqi-very-poor' };
+        return { status: 'Опасное', class: 'aqi-hazardous' };
+    }
+
+    function renderFavorites() {
+        const list = getFavorites();
+        const block = document.getElementById('favoritesBlock');
+        const container = document.getElementById('favoritesList');
+        if (list.length === 0) { block.style.display = 'none'; return; }
+        block.style.display = 'block';
+        container.innerHTML = list.map((f, index) => {
+            const time = getLocalTime(f.timezone);
+            return `
+                <div class="fav-chip" draggable="true" data-index="${index}">
+                    <span class="fav-name" onclick="loadFavorite(${f.lat}, ${f.lon}, '${f.name.replace(/'/g, "\\'")}', '${f.timezone}')">${f.name}</span>
+                    <span class="fav-time" data-timezone="${f.timezone}">${time}</span>
+                    <button class="fav-remove" onclick="event.stopPropagation(); removeFavorite(${f.lat}, ${f.lon})" title="Удалить">✕</button>
+                </div>
+            `;
+        }).join('');
+        container.querySelectorAll('.fav-chip').forEach(chip => {
+            chip.addEventListener('dragstart', handleDragStart);
+            chip.addEventListener('dragend', handleDragEnd);
+            chip.addEventListener('dragover', handleDragOver);
+            chip.addEventListener('drop', handleDrop);
+            chip.addEventListener('dragenter', handleDragEnter);
+            chip.addEventListener('dragleave', handleDragLeave);
+        });
+    }
+
+    function handleDragStart(e) { draggedElement = this; this.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; }
+    function handleDragEnd(e) { this.classList.remove('dragging'); document.querySelectorAll('.fav-chip').forEach(c => c.classList.remove('drag-over')); }
+    function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; return false; }
+    function handleDragEnter(e) { if (this !== draggedElement) this.classList.add('drag-over'); }
+    function handleDragLeave(e) { this.classList.remove('drag-over'); }
+    function handleDrop(e) {
+        e.stopPropagation();
+        if (draggedElement !== this) reorderFavorites(parseInt(draggedElement.dataset.index), parseInt(this.dataset.index));
+        return false;
+    }
+
+    async function loadFavorite(lat, lon, name, timezone) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = '<p class="loading">Загружаю...</p>';
+        try {
+            const data = await fetchWeather(lat, lon);
+            currentLocation = { name, lat, lon, timezone };
+            renderWeather(data, name, timezone);
+        } catch (error) {
+            resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
+        }
+    }
+
+    function getWeatherInfo(code) {
+        if (code === 0) return { emoji: '☀️', desc: 'Ясно', theme: 'clear' };
+        if (code <= 2) return { emoji: '🌤️', desc: 'Малооблачно', theme: 'clear' };
+        if (code === 3) return { emoji: '☁️', desc: 'Облачно', theme: 'cloudy' };
+        if (code <= 48) return { emoji: '🌫️', desc: 'Туман', theme: 'fog' };
+        if (code <= 57) return { emoji: '🌦️', desc: 'Морось', theme: 'rain' };
+        if (code <= 67) return { emoji: '🌧️', desc: 'Дождь', theme: 'rain' };
+        if (code <= 77) return { emoji: '🌨️', desc: 'Снег', theme: 'snow' };
+        if (code <= 82) return { emoji: '🌧️', desc: 'Ливень', theme: 'rain' };
+        if (code <= 86) return { emoji: '❄️', desc: 'Снегопад', theme: 'snow' };
+        if (code >= 95) return { emoji: '⛈️', desc: 'Гроза', theme: 'storm' };
+        return { emoji: '❓', desc: 'Неизвестно', theme: 'cloudy' };
+    }
+
+    const weekDays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+    function startWeatherAnimation(weatherCode) {
+        const container = document.getElementById('weatherAnimation');
+        container.innerHTML = '';
+        const info = getWeatherInfo(weatherCode);
+        if (info.theme === 'rain') {
+            for (let i = 0; i < 80; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain-drop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+                drop.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(drop);
+            }
+        } else if (info.theme === 'snow') {
+            const flakes = ['❄', '❅', '❆', '✻', '✼'];
+            for (let i = 0; i < 50; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (10 + Math.random() * 15) + 'px';
+                flake.style.animationDuration = (5 + Math.random() * 5) + 's';
+                flake.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(flake);
+            }
+        } else if (info.theme === 'storm') {
+            for (let i = 0; i < 100; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain-drop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (0.3 + Math.random() * 0.3) + 's';
+                drop.style.animationDelay = Math.random() * 1 + 's';
+                container.appendChild(drop);
+            }
+            const lightning = document.createElement('div');
+            lightning.className = 'lightning';
+            container.appendChild(lightning);
+        }
+    }
+
+    const cityInput = document.getElementById('cityInput');
+    const autocompleteList = document.getElementById('autocompleteList');
+
+    cityInput.addEventListener('input', (e) => {
+        const query = e.target.value.trim();
+        clearTimeout(searchTimeout);
+        if (query.length < 2) { hideAutocomplete(); return; }
+        searchTimeout = setTimeout(() => searchCities(query), 300);
+    });
+
+    cityInput.addEventListener('keydown', (e) => {
+        const items = autocompleteList.querySelectorAll('.autocomplete-item');
+        if (!items.length) {
+            if (e.key === 'Enter') getWeatherByCity();
+            return;
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selectedAutocompleteIndex = Math.min(selectedAutocompleteIndex + 1, items.length - 1);
+            updateAutocompleteSelection(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selectedAutocompleteIndex = Math.max(selectedAutocompleteIndex - 1, -1);
+            updateAutocompleteSelection(items);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (selectedAutocompleteIndex >= 0 && autocompleteResults[selectedAutocompleteIndex]) {
+                selectAutocompleteItem(autocompleteResults[selectedAutocompleteIndex]);
+            } else { getWeatherByCity(); }
+        } else if (e.key === 'Escape') { hideAutocomplete(); }
+    });
+
+    function updateAutocompleteSelection(items) {
+        items.forEach((item, i) => item.classList.toggle('selected', i === selectedAutocompleteIndex));
+    }
+
+    async function searchCities(query) {
+        try {
+            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=ru&format=json`;
+            const response = await fetch(url);
+            const data = await response.json();
+            autocompleteResults = data.results || [];
+            renderAutocomplete();
+        } catch (e) { console.error(e); }
+    }
+
+    function renderAutocomplete() {
+        if (autocompleteResults.length === 0) { hideAutocomplete(); return; }
+        selectedAutocompleteIndex = -1;
+        autocompleteList.innerHTML = autocompleteResults.map(r => `
+            <div class="autocomplete-item" data-name="${r.name}" data-country="${r.country || ''}" data-lat="${r.latitude}" data-lon="${r.longitude}" data-tz="${r.timezone || ''}">
+                <span class="city-name">${r.name}</span>
+                ${r.country ? `<span class="country">${r.country}</span>` : ''}
+            </div>
+        `).join('');
+        autocompleteList.classList.add('active');
+        autocompleteList.querySelectorAll('.autocomplete-item').forEach(item => {
+            item.addEventListener('click', () => {
+                selectAutocompleteItem({
+                    name: item.dataset.name, country: item.dataset.country,
+                    latitude: parseFloat(item.dataset.lat), longitude: parseFloat(item.dataset.lon),
+                    timezone: item.dataset.tz
+                });
+            });
+        });
+    }
+
+    function selectAutocompleteItem(result) {
+        cityInput.value = `${result.name}${result.country ? ', ' + result.country : ''}`;
+        hideAutocomplete();
+        loadCity(result.latitude, result.longitude, cityInput.value, result.timezone);
+    }
+
+    function hideAutocomplete() {
+        autocompleteList.classList.remove('active');
+        autocompleteResults = [];
+        selectedAutocompleteIndex = -1;
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.input-wrapper')) hideAutocomplete();
+    });
+
+    async function loadCity(lat, lon, name, timezone) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = '<p class="loading">Загружаю...</p>';
+        try {
+            const data = await fetchWeather(lat, lon);
+            currentLocation = { name, lat, lon, timezone };
+            renderWeather(data, name, timezone);
+        } catch (error) {
+            resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
+        }
+    }
+
+    function renderAQIBlock(airQuality) {
+        if (!airQuality || !airQuality.current) return '';
+        const c = airQuality.current;
+        const aqi = c.european_aqi;
+        const info = getAQIInfo(aqi);
+        return `
+            <div class="aqi-block ${info.class}">
+                <div class="aqi-header">
+                    <div class="aqi-title">🌬 Качество воздуха</div>
+                    <div class="aqi-value">${Math.round(aqi)}</div>
+                </div>
+                <div class="aqi-status">${info.status}</div>
+                <div class="aqi-pollutants">
+                    <div class="pollutant"><div class="pollutant-name">PM2.5</div><div class="pollutant-value">${c.pm2_5 ?? '-'}<span style="font-size:9px"> µг/м³</span></div></div>
+                    <div class="pollutant"><div class="pollutant-name">PM10</div><div class="pollutant-value">${c.pm10 ?? '-'}<span style="font-size:9px"> µг/м³</span></div></div>
+                    <div class="pollutant"><div class="pollutant-name">O₃</div><div class="pollutant-value">${c.ozone ?? '-'}<span style="font-size:9px"> µг/м³</span></div></div>
+                    <div class="pollutant"><div class="pollutant-name">NO₂</div><div class="pollutant-value">${c.nitrogen_dioxide ?? '-'}<span style="font-size:9px"> µг/м³</span></div></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderPrecipitationBlock(hourly, timezone) {
+        if (!hourly || !hourly.time) return '';
+        const now = new Date();
+        let startIndex = 0;
+        for (let i = 0; i < hourly.time.length; i++) {
+            if (new Date(hourly.time[i]) >= now) { startIndex = i; break; }
+        }
+        let hoursHTML = '';
+        for (let i = startIndex; i < Math.min(startIndex + 12, hourly.time.length); i++) {
+            const time = new Date(hourly.time[i]);
+            const hour = new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, hour: '2-digit', hour12: false }).format(time);
+            const prob = hourly.precipitation_probability[i] ?? 0;
+            const isNow = i === startIndex;
+            let icon = '☀️';
+            if (prob >= 80) icon = '🌧️';
+            else if (prob >= 50) icon = '🌦️';
+            else if (prob >= 20) icon = '🌤️';
+            hoursHTML += `
+                <div class="precip-hour ${isNow ? 'now' : ''}">
+                    <div class="precip-time">${isNow ? 'Сейчас' : hour}</div>
+                    <div class="precip-icon">${icon}</div>
+                    <div class="precip-value">${prob}%</div>
+                </div>
+            `;
+        }
+        return `
+            <div class="precipitation-block">
+                <div class="precipitation-title">💧 Вероятность осадков</div>
+                <div class="precipitation-hours">${hoursHTML}</div>
+            </div>
+        `;
+    }
+
+    function checkPrecipitationWarning(hourly, timezone) {
+        if (!hourly || !hourly.time) return null;
+        const now = new Date();
+        let startIndex = 0;
+        for (let i = 0; i < hourly.time.length; i++) {
+            if (new Date(hourly.time[i]) >= now) { startIndex = i; break; }
+        }
+        const checkHours = Math.min(6, hourly.time.length - startIndex);
+        let maxProb = 0, maxProbHour = null;
+        for (let i = startIndex; i < startIndex + checkHours; i++) {
+            const prob = hourly.precipitation_probability[i] ?? 0;
+            if (prob > maxProb) { maxProb = prob; maxProbHour = new Date(hourly.time[i]); }
+        }
+        if (maxProb >= 60 && maxProbHour) {
+            const hourStr = new Intl.DateTimeFormat('ru-RU', {
+                timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(maxProbHour);
+            return { prob: maxProb, time: hourStr };
+        }
+        return null;
+    }
+
+    function renderPrecipitationWarning(warning) {
+        if (!warning) return '';
+        return `
+            <div class="precip-warning">
+                <div class="precip-warning-icon">🌧️</div>
+                <div class="precip-warning-text">
+                    <div class="precip-warning-title">Ожидаются осадки!</div>
+                    <div class="precip-warning-desc">Вероятность ${warning.prob}% около ${warning.time}. Возьмите зонт ☂️</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function requestNotificationPermission() {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'default') Notification.requestPermission();
+    }
+
+    function sendPrecipitationNotification(warning, cityName) {
+        if (!('Notification' in window)) return;
+        if (Notification.permission !== 'granted') return;
+        const lastNotif = localStorage.getItem('last_precip_notif');
+        const now = Date.now();
+        if (lastNotif) {
+            const data = JSON.parse(lastNotif);
+            if (data.city === cityName && (now - data.time) < 6 * 60 * 60 * 1000) return;
+        }
+        try {
+            const notification = new Notification(`☔ Осадки в ${cityName}`, {
+                body: `Вероятность ${warning.prob}% около ${warning.time}. Возьмите зонт!`,
+                tag: 'precipitation-warning',
+                requireInteraction: false
+            });
+            localStorage.setItem('last_precip_notif', JSON.stringify({ city: cityName, time: now }));
+            setTimeout(() => notification.close(), 10000);
+        } catch (e) { console.log('Не удалось показать уведомление:', e); }
+    }
+
+    function renderTemperatureChart(hourly, timezone) {
+        if (!hourly || !hourly.time || !hourly.temperature_2m) return '';
+        const now = new Date();
+        let startIndex = 0;
+        for (let i = 0; i < hourly.time.length; i++) {
+            if (new Date(hourly.time[i]) >= now) { startIndex = i; break; }
+        }
+        const endIndex = Math.min(startIndex + 24, hourly.time.length);
+        const points = [];
+        let minTemp = Infinity, maxTemp = -Infinity;
+        for (let i = startIndex; i < endIndex; i++) {
+            const temp = hourly.temperature_2m[i];
+            if (temp == null) continue;
+            points.push({ time: new Date(hourly.time[i]), temp: temp, index: i });
+            if (temp < minTemp) minTemp = temp;
+            if (temp > maxTemp) maxTemp = temp;
+        }
+        if (points.length < 2) return '';
+        const width = 360, height = 180;
+        const padding = { top: 25, right: 15, bottom: 30, left: 15 };
+        const chartWidth = width - padding.left - padding.right;
+        const chartHeight = height - padding.top - padding.bottom;
+        const tempRange = maxTemp - minTemp || 2;
+        const tempMin = minTemp - tempRange * 0.1;
+        const tempMax = maxTemp + tempRange * 0.1;
+        const xScale = (i) => padding.left + (i / (points.length - 1)) * chartWidth;
+        const yScale = (temp) => padding.top + chartHeight - ((temp - tempMin) / (tempMax - tempMin)) * chartHeight;
+        let linePath = `M ${xScale(0)} ${yScale(points[0].temp)}`;
+        for (let i = 0; i < points.length - 1; i++) {
+            const x1 = xScale(i), y1 = yScale(points[i].temp);
+            const x2 = xScale(i + 1), y2 = yScale(points[i + 1].temp);
+            const midX = (x1 + x2) / 2;
+            linePath += ` Q ${midX} ${y1}, ${midX} ${(y1 + y2) / 2} T ${x2} ${y2}`;
+        }
+        const areaPath = linePath + ` L ${xScale(points.length - 1)} ${padding.top + chartHeight} L ${xScale(0)} ${padding.top + chartHeight} Z`;
+        let pointsHTML = '', labelsHTML = '', tempLabelsHTML = '', nowLineHTML = '';
+        points.forEach((p, i) => {
+            const x = xScale(i), y = yScale(p.temp);
+            const isNow = i === 0;
+            const isMin = p.temp === minTemp;
+            const isMax = p.temp === maxTemp;
+            const showPoint = isNow || isMin || isMax || (i % 3 === 0);
+            if (showPoint) {
+                pointsHTML += `<circle class="chart-point ${isNow ? 'now' : ''}" cx="${x}" cy="${y}" r="${isNow ? 5 : 3.5}" style="animation-delay: ${0.5 + i * 0.05}s"/>`;
+            }
+            if (i % 3 === 0 || isNow) {
+                const hourStr = new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, hour: '2-digit', hour12: false }).format(p.time);
+                labelsHTML += `<text class="chart-label" x="${x}" y="${height - 8}">${isNow ? 'Сейчас' : hourStr}</text>`;
+            }
+            if (isNow || isMin || isMax) {
+                const tempStr = `${Math.round(p.temp)}°`;
+                const offsetY = (isMin && y > padding.top + chartHeight - 20) ? 15 : -8;
+                tempLabelsHTML += `<text class="chart-temp-label" x="${x}" y="${y + offsetY}">${tempStr}</text>`;
+            }
+            if (isNow) {
+                nowLineHTML = `<line class="chart-now-line" x1="${x}" y1="${padding.top}" x2="${x}" y2="${padding.top + chartHeight}"/>`;
+            }
+        });
+        const svg = `
+            <svg class="temp-chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="tempGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#4facfe"/>
+                        <stop offset="50%" stop-color="#764ba2"/>
+                        <stop offset="100%" stop-color="#f093fb"/>
+                    </linearGradient>
+                    <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#764ba2" stop-opacity="0.3"/>
+                        <stop offset="100%" stop-color="#764ba2" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                ${nowLineHTML}
+                <path class="chart-area" d="${areaPath}"/>
+                <path class="chart-line" d="${linePath}"/>
+                ${pointsHTML}
+                ${labelsHTML}
+                ${tempLabelsHTML}
+            </svg>
+        `;
+        return `
+            <div class="temp-chart-block">
+                <div class="temp-chart-title">📈 Температура на 24 часа</div>
+                <div class="temp-chart-summary">
+                    <div>Мин: <span class="min-temp">${Math.round(minTemp)}°</span></div>
+                    <div>Макс: <span class="max-temp">${Math.round(maxTemp)}°</span></div>
+                </div>
+                ${svg}
+            </div>
+        `;
+    }
+
+    function renderPrecipitationChart(hourly, timezone) {
+        if (!hourly || !hourly.time || !hourly.precipitation) return '';
+        const now = new Date();
+        let startIndex = 0;
+        for (let i = 0; i < hourly.time.length; i++) {
+            if (new Date(hourly.time[i]) >= now) { startIndex = i; break; }
+        }
+        const endIndex = Math.min(startIndex + 24, hourly.time.length);
+        const points = [];
+        let maxPrecip = 0, totalPrecip = 0;
+        for (let i = startIndex; i < endIndex; i++) {
+            const precip = hourly.precipitation[i] ?? 0;
+            points.push({ time: new Date(hourly.time[i]), precip: precip, index: i });
+            if (precip > maxPrecip) maxPrecip = precip;
+            totalPrecip += precip;
+        }
+        if (points.length === 0) return '';
+        const width = 360, height = 180;
+        const padding = { top: 25, right: 15, bottom: 30, left: 15 };
+        const chartWidth = width - padding.left - padding.right;
+        const chartHeight = height - padding.top - padding.bottom;
+        const barWidth = chartWidth / points.length * 0.8;
+        const barGap = chartWidth / points.length * 0.2;
+        let barsHTML = '', labelsHTML = '';
+        points.forEach((p, i) => {
+            const x = padding.left + (i / points.length) * chartWidth + barGap / 2;
+            const barHeight = maxPrecip > 0 ? (p.precip / maxPrecip) * chartHeight : 0;
+            const y = padding.top + chartHeight - barHeight;
+            barsHTML += `<rect class="precip-bar" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" style="animation-delay: ${i * 0.05}s"/>`;
+            if (i % 3 === 0) {
+                const hourStr = new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, hour: '2-digit', hour12: false }).format(p.time);
+                labelsHTML += `<text class="chart-label" x="${x + barWidth / 2}" y="${height - 8}">${hourStr}</text>`;
+            }
+        });
+        const svg = `
+            <svg class="precip-chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="precipGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#4facfe"/>
+                        <stop offset="100%" stop-color="#00f2fe"/>
+                    </linearGradient>
+                </defs>
+                ${barsHTML}
+                ${labelsHTML}
+            </svg>
+        `;
+        return `
+            <div class="precip-chart-block">
+                <div class="precip-chart-title">🌧️ Осадки на 24 часа</div>
+                <div class="precip-chart-summary">
+                    <div>Всего: <span class="total-precip">${totalPrecip.toFixed(1)} мм</span></div>
+                    <div>Макс/час: <span class="total-precip">${maxPrecip.toFixed(1)} мм</span></div>
+                </div>
+                ${svg}
+            </div>
+        `;
+    }
+
+    function renderWeather(data, cityName, timezone) {
+        const current = data.current;
+        const daily = data.daily;
+        const hourly = data.hourly;
+        const airQuality = data.airQuality;
+
+        const temp = Math.round(current.temperature_2m);
+        const feelsLike = Math.round(current.apparent_temperature);
+        const humidity = current.relative_humidity_2m;
+        const wind = Math.round(current.wind_speed_10m);
+        const pressure = Math.round(current.surface_pressure * 0.75006);
+
+        const info = getWeatherInfo(current.weathercode);
+        setBackground(current.weathercode, current.is_day === 1);
+        startWeatherAnimation(current.weathercode);
+
+        const sunriseTime = formatSunTime(daily.sunrise[0], timezone);
+        const sunsetTime = formatSunTime(daily.sunset[0], timezone);
+        const daylight = calculateDaylight(daily.sunrise[0], daily.sunset[0]);
+
+        let forecastHTML = '';
+        for (let i = 0; i < daily.time.length; i++) {
+            const date = new Date(daily.time[i]);
+            const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
+            const dayInfo = getWeatherInfo(daily.weathercode[i]);
+            const max = Math.round(daily.temperature_2m_max[i]);
+            const min = Math.round(daily.temperature_2m_min[i]);
+            forecastHTML += `
+                <div class="forecast-day">
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-icon">${dayInfo.emoji}</div>
+                    <div class="day-temp">
+                        ${max > 0 ? '+' : ''}${max}°
+                        <span class="min">/ ${min > 0 ? '+' : ''}${min}°</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        const favBtn = currentLocation ? `
+            <button class="fav-btn ${isFavorite(currentLocation.lat, currentLocation.lon) ? 'added' : ''}" 
+                    onclick="toggleFavorite()">
+                ${isFavorite(currentLocation.lat, currentLocation.lon) ? '★ В избранном (нажмите, чтобы удалить)' : '☆ Добавить в избранное'}
+            </button>
+        ` : '';
+
+        const localTime = getLocalTime(timezone);
+        const aqiHTML = renderAQIBlock(airQuality);
+        const precipHTML = renderPrecipitationBlock(hourly, timezone);
+        const tempChartHTML = renderTemperatureChart(hourly, timezone);
+        const precipChartHTML = renderPrecipitationChart(hourly, timezone);
+        
+        const precipWarning = checkPrecipitationWarning(hourly, timezone);
+        const precipWarningHTML = renderPrecipitationWarning(precipWarning);
+        
+        if (precipWarning) sendPrecipitationNotification(precipWarning, cityName);
+
+        document.getElementById('result').innerHTML = `
+            <div class="current">
+                <div class="city-name">${cityName}</div>
+                <div class="city-time">🕐 ${localTime}</div>
+                <div class="icon">${info.emoji}</div>
+                <div class="temp">${temp > 0 ? '+' : ''}${temp}°C</div>
+                <div class="desc">${info.desc}</div>
+                
+                ${precipWarningHTML}
+
+                <div class="details">
+                    <div class="detail-item"><div class="detail-label">Ощущается</div><div class="detail-value">${feelsLike > 0 ? '+' : ''}${feelsLike}°</div></div>
+                    <div class="detail-item"><div class="detail-label">Влажность</div><div class="detail-value">${humidity}%</div></div>
+                    <div class="detail-item"><div class="detail-label">Ветер</div><div class="detail-value">${wind} км/ч</div></div>
+                    <div class="detail-item"><div class="detail-label">Давление</div><div class="detail-value">${pressure} мм</div></div>
+                </div>
+
+                <div class="sun-info">
+                    <div class="sun-item"><div class="sun-icon">🌅</div><div class="sun-time">${sunriseTime}</div><div class="sun-label">Восход</div></div>
+                    <div class="sun-item"><div class="sun-icon">🌇</div><div class="sun-time">${sunsetTime}</div><div class="sun-label">Закат</div></div>
+                </div>
+                <div class="daylight">
+                    <div class="daylight-label">☀️ Световой день</div>
+                    <div class="daylight-value">${daylight}</div>
+                </div>
+
+                ${tempChartHTML}
+                ${precipChartHTML}
+                ${aqiHTML}
+                ${precipHTML}
+
+                ${favBtn}
+
+                <div class="forecast">${forecastHTML}</div>
+            </div>
+        `;
+    }
+
+    function toggleFavorite() {
+        if (!currentLocation) return;
+        if (isFavorite(currentLocation.lat, currentLocation.lon)) {
+            removeFavorite(currentLocation.lat, currentLocation.lon);
+        } else {
+            addFavorite(currentLocation);
+        }
+        const favBtn = document.querySelector('.fav-btn');
+        if (favBtn) {
+            const isFav = isFavorite(currentLocation.lat, currentLocation.lon);
+            favBtn.className = `fav-btn ${isFav ? 'added' : ''}`;
+            favBtn.textContent = isFav ? '★ В избранном (нажмите, чтобы удалить)' : '☆ Добавить в избранное';
+        }
+    }
+
+    async function fetchWeather(latitude, longitude) {
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}`
+            + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weathercode,wind_speed_10m,surface_pressure`
+            + `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset`
+            + `&hourly=precipitation_probability,temperature_2m,precipitation`
+            + `&timezone=auto&forecast_days=2`;
+        const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`;
+        const [weatherResp, airResp] = await Promise.all([
+            fetch(weatherUrl).then(r => r.ok ? r.json() : Promise.reject('Weather API error')),
+            fetch(airQualityUrl).then(r => r.ok ? r.json() : Promise.resolve(null)).catch(() => null)
+        ]);
+        return { ...weatherResp, airQuality: airResp };
+    }
+
+    async function getWeatherByCity() {
+        const city = cityInput.value.trim();
+        const resultDiv = document.getElementById('result');
+        if (!city) { resultDiv.innerHTML = '<p class="error">Введите название города</p>'; return; }
+        hideAutocomplete();
+        resultDiv.innerHTML = '<p class="loading">Загружаю...</p>';
+        try {
+            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ru&format=json`;
+            const geoResponse = await fetch(geoUrl);
+            const geoData = await geoResponse.json();
+            if (!geoData.results) {
+                resultDiv.innerHTML = '<p class="error">Город не найден. Проверьте название.</p>';
+                return;
+            }
+            const { latitude, longitude, name, country, timezone } = geoData.results[0];
+            const data = await fetchWeather(latitude, longitude);
+            currentLocation = { name: `${name}${country ? ', ' + country : ''}`, lat: latitude, lon: longitude, timezone };
+            renderWeather(data, currentLocation.name, timezone);
+        } catch (error) {
+            console.error(error);
+            resultDiv.innerHTML = '<p class="error">Ошибка сети. Проверьте интернет.</p>';
+        }
+    }
+
+    async function getWeatherByGeo() {
+        const resultDiv = document.getElementById('result');
+        if (!navigator.geolocation) {
+            resultDiv.innerHTML = '<p class="error">Геолокация не поддерживается вашим браузером.</p>';
+            return;
+        }
+        resultDiv.innerHTML = '<p class="loading">Определяю местоположение...</p>';
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    resultDiv.innerHTML = '<p class="loading">Загружаю погоду...</p>';
+                    let cityName = 'Ваше местоположение';
+                    let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                    try {
+                        const reverseUrl = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ru`;
+                        const reverseResp = await fetch(reverseUrl);
+                        const reverseData = await reverseResp.json();
+                        if (reverseData.results && reverseData.results.length > 0) {
+                            const r = reverseData.results[0];
+                            cityName = `${r.name}${r.country ? ', ' + r.country : ''}`;
+                            if (r.timezone) timezone = r.timezone;
+                        }
+                    } catch (e) { console.log('Не удалось получить название города'); }
+                    const data = await fetchWeather(latitude, longitude);
+                    currentLocation = { name: cityName, lat: latitude, lon: longitude, timezone };
+                    renderWeather(data, cityName, timezone);
+                } catch (error) {
+                    resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
+                }
+            },
+            (error) => {
+                let msg = 'Не удалось определить местоположение.';
+                if (error.code === 1) msg = 'Вы запретили доступ к геолокации.';
+                if (error.code === 2) msg = 'Координаты недоступны.';
+                if (error.code === 3) msg = 'Превышено время ожидания.';
+                resultDiv.innerHTML = `<p class="error">${msg}</p>`;
+            },
+            { enableHighAccuracy: false, timeout: 10000 }
+        );
+    }
+
+    setInterval(() => {
+        document.querySelectorAll('.fav-time').forEach(el => {
+            el.textContent = getLocalTime(el.dataset.timezone);
+        });
+        const cityTimeEl = document.querySelector('.city-time');
+        if (cityTimeEl && currentLocation && currentLocation.timezone) {
+            cityTimeEl.textContent = `🕐 ${getLocalTime(currentLocation.timezone)}`;
+        }
+    }, 60000);
+
+    initTheme();
+    requestNotificationPermission();
+    renderFavorites();
+    const initialFavs = getFavorites();
+    if (initialFavs.length > 0) {
+        loadFavorite(initialFavs[0].lat, initialFavs[0].lon, initialFavs[0].name, initialFavs[0].timezone);
+    }
+</script>
+
+</body>
+</html>
