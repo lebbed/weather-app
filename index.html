@@ -218,7 +218,17 @@
         .city-name { font-size: 22px; color: var(--text-primary); margin: 5px 0; }
         .city-time { font-size: 18px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; }
         .city-date { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; text-transform: capitalize; }
-        .icon { font-size: 90px; margin: 10px 0; line-height: 1; }
+        .icon { 
+    font-size: 90px; 
+    margin: 10px 0; 
+    line-height: 1; 
+    display: inline-block; 
+    animation: floatIcon 3s ease-in-out infinite; 
+}
+@keyframes floatIcon {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.08); }
+}
         .temp { font-size: 64px; font-weight: bold; color: var(--text-primary); margin: 5px 0; }
         .desc { font-size: 20px; color: var(--text-secondary); font-weight: 500; margin-bottom: 15px; }
 
