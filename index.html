@@ -468,14 +468,12 @@
 };
     const DEFAULT_BG = 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80';
    // Инициализация Telegram и функция вибрации
-   const tg = window.Telegram.WebApp;
-   if (tg) { tg.ready(); tg.expand(); } // Разворачиваем приложение на весь экран
-   
-   function vibrate(style = 'light') {
-       if (tg && tg.HapticFeedback) {
-           tg.HapticFeedback.impactOccurred(style);
-       }
-   }
+  function vibrate(style = 'light') {
+    try {
+        const app = window.Telegram && window.Telegram.WebApp;
+        if (app && app.HapticFeedback) app.HapticFeedback.impactOccurred(style);
+    } catch (e) {}
+}
     const STORAGE_KEY = 'weather_favorites';
     let currentLocation = null;
     window.lastWeatherData = null;
