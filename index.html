@@ -5,17 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#764ba2">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">Геолокация не поддерживается вашим браузером
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Погода">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Прогноз погоды с графиками, качеством воздуха и уведомлениями">
-       <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>🌤 Погода</title>
     
-    <!-- PWA Manifest (встроенный) -->
-    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"Погода","short_name":"Погода","description":"Прогноз погоды","start_url":"./weather.html","display":"standalone","orientation":"portrait","background_color":"%231a1a2e","theme_color":"%23764ba2","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23667eea%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23764ba2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22100%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 font-size=%22300%22 text-anchor=%22middle%22%3E☀️%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
+    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,{"name":"Погода","short_name":"Погода","description":"Прогноз погоды","start_url":"./","display":"standalone","orientation":"portrait","background_color":"%231a1a2e","theme_color":"%23764ba2","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%25%22 y1=%220%25%22 x2=%22100%25%22 y2=%22100%25%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23667eea%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23764ba2%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 rx=%22100%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2250%25%22 y=%2255%25%22 font-size=%22300%22 text-anchor=%22middle%22%3E☀️%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"}]}'>
     
-    <!-- Иконки для iOS и Android -->
     <link rel="apple-touch-icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0%25" y1="0%25" x2="100%25" y2="100%25"%3E%3Cstop offset="0%25" stop-color="%23667eea"/%3E%3Cstop offset="100%25" stop-color="%23764ba2"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="512" height="512" rx="100" fill="url(%23g)"/%3E%3Ctext x="50%25" y="55%25" font-size="300" text-anchor="middle"%3E☀️%3C/text%3E%3C/svg%3E'>
     <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"%3E%3Crect width="512" height="512" rx="100" fill="%23764ba2"/%3E%3Ctext x="50%25" y="55%25" font-size="300" text-anchor="middle"%3E☀️%3C/text%3E%3C/svg%3E'>
     
@@ -98,7 +96,6 @@
         }
         .theme-toggle:hover { transform: scale(1.1) rotate(20deg); }
 
-        /* Кнопка установки PWA */
         .install-btn {
             position: absolute;
             top: 15px;
@@ -163,7 +160,7 @@
         button:hover { background: var(--accent-hover); }
         .geo-btn { width: 100%; background: #4facfe; margin-bottom: 15px; }
         .share-btn { width: 100%; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: #333; margin-bottom: 15px; }
-.share-btn:hover { background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%); }
+        .share-btn:hover { background: linear-gradient(135deg, #38f9d7 0%, #43e97b 100%); }
         .geo-btn:hover { background: #00f2fe; color: #333; }
 
         .autocomplete-list {
@@ -219,16 +216,16 @@
         .city-time { font-size: 18px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500; }
         .city-date { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; text-transform: capitalize; }
         .icon { 
-    font-size: 90px; 
-    margin: 10px 0; 
-    line-height: 1; 
-    display: inline-block; 
-    animation: floatIcon 3s ease-in-out infinite; 
-}
-@keyframes floatIcon {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-12px) scale(1.08); }
-}
+            font-size: 90px; 
+            margin: 10px 0; 
+            line-height: 1; 
+            display: inline-block; 
+            animation: floatIcon 3s ease-in-out infinite; 
+        }
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-12px) scale(1.08); }
+        }
         .temp { font-size: 64px; font-weight: bold; color: var(--text-primary); margin: 5px 0; }
         .desc { font-size: 20px; color: var(--text-secondary); font-weight: 500; margin-bottom: 15px; }
 
@@ -354,24 +351,23 @@
 
         .forecast { margin-top: 25px; display: flex; justify-content: space-between; gap: 6px; }
         .forecast-day {
-    flex: 1; background: var(--bg-soft); padding: 10px 4px;
-    border-radius: 12px; text-align: center;
-    transition: all 0.2s ease; /* Плавность */
-}
-.forecast-day:hover { 
-    background: var(--bg-card); 
-    transform: translateY(-3px); 
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-.forecast-day:active { 
-    transform: scale(0.95); 
-}
-.forecast-day .day-name { font-size: 12px; color: var(--text-muted); font-weight: bold; }
-.forecast-day .day-icon { font-size: 28px; margin: 5px 0; }
-.forecast-day .day-temp { font-size: 13px; color: var(--text-primary); }
-.forecast-day .day-temp .min { color: var(--text-muted); }
+            flex: 1; background: var(--bg-soft); padding: 10px 4px;
+            border-radius: 12px; text-align: center;
+            transition: all 0.2s ease;
+        }
+        .forecast-day:hover { 
+            background: var(--bg-card); 
+            transform: translateY(-3px); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .forecast-day:active { 
+            transform: scale(0.95); 
+        }
+        .forecast-day .day-name { font-size: 12px; color: var(--text-muted); font-weight: bold; }
+        .forecast-day .day-icon { font-size: 28px; margin: 5px 0; }
+        .forecast-day .day-temp { font-size: 13px; color: var(--text-primary); }
+        .forecast-day .day-temp .min { color: var(--text-muted); }
         
-        /* Индикатор офлайн-режима */
         .offline-banner {
             position: fixed;
             top: 0; left: 0; right: 0;
@@ -385,46 +381,47 @@
             display: none;
         }
         .offline-banner.visible { display: block; }
+        
         .modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.6);
-    backdrop-filter: blur(5px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    animation: fadeIn 0.2s ease-out;
-}
-.modal-content {
-    background: var(--bg-card, #ffffff);
-    color: var(--text-primary, #000000);
-    border-radius: 20px;
-    padding: 25px;
-    max-width: 400px;
-    width: 90%;
-    max-height: 85vh;
-    overflow-y: auto;
-    position: relative;
-    animation: slideUp 0.3s ease-out;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-}
-.modal-close {
-    position: absolute;
-    top: 15px; right: 15px;
-    background: var(--bg-soft, #f0f0f0);
-    border: none;
-    width: 32px; height: 32px;
-    border-radius: 50%;
-    font-size: 18px;
-    cursor: pointer;
-    color: var(--text-primary, #000000);
-    display: flex; align-items: center; justify-content: center;
-}
-@keyframes slideUp {
-    from { transform: translateY(30px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-content {
+            background: var(--bg-card, #ffffff);
+            color: var(--text-primary, #000000);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease-out;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 15px;
+            background: var(--bg-soft, #f0f0f0);
+            border: none;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            color: var(--text-primary, #000000);
+            display: flex; align-items: center; justify-content: center;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -435,7 +432,7 @@
 
 <div class="weather-card">
     <button class="install-btn" id="installBtn" onclick="installPWA()" title="Установить приложение">📲</button>
-       <button class="theme-toggle" onclick="vibrate('soft'); toggleTheme()" title="Переключить тему">🌙</button>
+    <button class="theme-toggle" onclick="vibrate('soft'); toggleTheme()" title="Переключить тему">🌙</button>
     <h2>🌤 Погода</h2>
 
     <div id="favoritesBlock" class="favorites" style="display: none;">
@@ -446,11 +443,11 @@
     <div class="input-wrapper">
         <div class="input-row">
             <input type="text" id="cityInput" placeholder="Введите город (напр., Москва)" autocomplete="off">
-               <button onclick="vibrate('light'); getWeatherByCity()">Найти</button>
+            <button onclick="vibrate('light'); getWeatherByCity()">Найти</button>
         </div>
         <div id="autocompleteList" class="autocomplete-list"></div>
     </div>
-       <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
+    <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
     <button class="share-btn" onclick="vibrate('medium'); shareWeather()" id="shareBtn" style="display:none;">📤 Поделиться</button>
     
     <div id="result"></div>
@@ -458,22 +455,23 @@
 
 <script>
     const WEATHER_BACKGROUNDS = {
-    'clear-day':  'clear-day.jpg',
-    'clear-night': 'clear-night.jpg',
-    'cloudy':      'cloudy.jpg',
-    'rain':        'rain.jpg',
-    'snow':        'snow.jpg',
-    'storm':       'storm.jpg',
-    'fog':         'fog.jpg'
-};
+        'clear-day':  'https://images.unsplash.com/photo-1601297183305-6df142704ea2?w=1920&q=80',
+        'clear-night': 'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?w=1920&q=80',
+        'cloudy':      'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80',
+        'rain':        'https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=1920&q=80',
+        'snow':        'https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=1920&q=80',
+        'storm':       'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=1920&q=80',
+        'fog':         'https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=1920&q=80'
+    };
     const DEFAULT_BG = 'https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80';
-   // Инициализация Telegram и функция вибрации
-  function vibrate(style = 'light') {
-    try {
-        const app = window.Telegram && window.Telegram.WebApp;
-        if (app && app.HapticFeedback) app.HapticFeedback.impactOccurred(style);
-    } catch (e) {}
-}
+    
+    function vibrate(style = 'light') {
+        try {
+            const app = window.Telegram && window.Telegram.WebApp;
+            if (app && app.HapticFeedback) app.HapticFeedback.impactOccurred(style);
+        } catch (e) {}
+    }
+    
     const STORAGE_KEY = 'weather_favorites';
     let currentLocation = null;
     window.lastWeatherData = null;
@@ -483,14 +481,12 @@
     let selectedAutocompleteIndex = -1;
     let deferredPrompt = null;
 
-    // ===== РЕГИСТРАЦИЯ SERVICE WORKER =====
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js')
             .then(reg => console.log('SW зарегистрирован:', reg.scope))
             .catch(err => console.log('SW ошибка:', err));
     }
 
-    // ===== КНОПКА УСТАНОВКИ PWA =====
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
@@ -507,7 +503,6 @@
         deferredPrompt = null;
     }
 
-    // Индикатор офлайн-режима
     window.addEventListener('online', () => document.getElementById('offlineBanner').classList.remove('visible'));
     window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('visible'));
     if (!navigator.onLine) document.getElementById('offlineBanner').classList.add('visible');
@@ -569,17 +564,17 @@
             }).format(new Date());
         } catch { return '--:--'; }
     }
-function getLocalDate(timezone) {
-    try {
-        return new Intl.DateTimeFormat('ru-RU', {
-            timeZone: timezone,
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        }).format(new Date());
-    } catch { return '--'; }
-}
+    function getLocalDate(timezone) {
+        try {
+            return new Intl.DateTimeFormat('ru-RU', {
+                timeZone: timezone,
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            }).format(new Date());
+        } catch { return '--'; }
+    }
     function formatSunTime(isoString, timezone) {
         try {
             const date = new Date(isoString);
@@ -1094,27 +1089,26 @@ function getLocalDate(timezone) {
         const daylight = calculateDaylight(daily.sunrise[0], daily.sunset[0]);
 
         let forecastHTML = '';
-for (let i = 0; i < daily.time.length; i++) {
-    const date = new Date(daily.time[i]);
-    const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
-    const dayInfo = getWeatherInfo(daily.weathercode[i]);
-    const max = Math.round(daily.temperature_2m_max[i]);
-    const min = Math.round(daily.temperature_2m_min[i]);
-    
-    // Добавили onclick и cursor: pointer
-    forecastHTML += `
-        <div class="forecast-day" onclick="showDayForecast(${i})" style="cursor: pointer;">
-            <div class="day-name">${dayName}</div>
-            <div class="day-icon">${dayInfo.emoji}</div>
-            <div class="day-temp">
-                ${max > 0 ? '+' : ''}${max}°
-                <span class="min">/ ${min > 0 ? '+' : ''}${min}°</span>
-            </div>
-        </div>
-    `;
-}
-// Показываем кнопку "Поделиться"
-document.getElementById('shareBtn').style.display = 'block';
+        for (let i = 0; i < daily.time.length; i++) {
+            const date = new Date(daily.time[i]);
+            const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
+            const dayInfo = getWeatherInfo(daily.weathercode[i]);
+            const max = Math.round(daily.temperature_2m_max[i]);
+            const min = Math.round(daily.temperature_2m_min[i]);
+            
+            forecastHTML += `
+                <div class="forecast-day" onclick="showDayForecast(${i})" style="cursor: pointer;">
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-icon">${dayInfo.emoji}</div>
+                    <div class="day-temp">
+                        ${max > 0 ? '+' : ''}${max}°
+                        <span class="min">/ ${min > 0 ? '+' : ''}${min}°</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        document.getElementById('shareBtn').style.display = 'block';
         const favBtn = currentLocation ? `
             <button class="fav-btn ${isFavorite(currentLocation.lat, currentLocation.lon) ? 'added' : ''}" 
                     onclick="toggleFavorite()">
@@ -1172,125 +1166,122 @@ document.getElementById('shareBtn').style.display = 'block';
             </div>
         `;
     }
+    
     function showDayForecast(dayIndex) {
-    vibrate('medium'); // Вибрация при нажатии
-    
-    const data = window.lastWeatherData;
-    if (!data || !data.daily || !data.hourly) return;
-    
-    const daily = data.daily;
-    const hourly = data.hourly;
-    
-    if (dayIndex >= daily.time.length) return;
-    
-    const date = new Date(daily.time[dayIndex]);
-    const dayName = date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
-    const dayInfo = getWeatherInfo(daily.weathercode[dayIndex]);
-    
-    const maxTemp = Math.round(daily.temperature_2m_max[dayIndex]);
-    const minTemp = Math.round(daily.temperature_2m_min[dayIndex]);
-    const precip = daily.precipitation_sum[dayIndex] || 0;
-    const windMax = Math.round(daily.wind_speed_10m_max[dayIndex]);
-    
-    // Собираем почасовые данные именно для этого дня
-    const startHour = dayIndex * 24;
-    const endHour = startHour + 24;
-    const hourlyData = [];
-    
-    for (let h = startHour; h < endHour && h < hourly.time.length; h++) {
-        const hourTime = new Date(hourly.time[h]);
-        const hourStr = hourTime.getHours().toString().padStart(2, '0') + ':00';
-        const hourTemp = Math.round(hourly.temperature_2m[h]);
-        const hourInfo = getWeatherInfo(hourly.weathercode[h]);
-        const hourPrecip = hourly.precipitation[h] || 0;
+        vibrate('medium');
         
-        hourlyData.push({
-            time: hourStr,
-            temp: hourTemp,
-            icon: hourInfo.emoji,
-            precip: hourPrecip
-        });
-    }
-    
-    // Формируем красивое модальное окно
-    const modalHTML = `
-        <div class="modal-overlay" onclick="closeModal()">
-            <div class="modal-content" onclick="event.stopPropagation()">
-                <button class="modal-close" onclick="closeModal()">✕</button>
-                <h2 style="margin-bottom:10px; text-align:center;">${dayName}</h2>
-                <div style="font-size:56px; text-align:center; margin:10px 0;">${dayInfo.emoji}</div>
-                <div style="font-size:28px; font-weight:700; text-align:center; margin-bottom:20px;">
-                    ${minTemp > 0 ? '+' : ''}${minTemp}° / ${maxTemp > 0 ? '+' : ''}${maxTemp}°
-                </div>
-                
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:25px;">
-                    <div style="background:var(--bg-soft); padding:15px; border-radius:12px; text-align:center;">
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">🌧 Осадки</div>
-                        <div style="font-size:20px; font-weight:600;">${precip.toFixed(1)} мм</div>
+        const data = window.lastWeatherData;
+        if (!data || !data.daily || !data.hourly) return;
+        
+        const daily = data.daily;
+        const hourly = data.hourly;
+        
+        if (dayIndex >= daily.time.length) return;
+        
+        const date = new Date(daily.time[dayIndex]);
+        const dayName = date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+        const dayInfo = getWeatherInfo(daily.weathercode[dayIndex]);
+        
+        const maxTemp = Math.round(daily.temperature_2m_max[dayIndex]);
+        const minTemp = Math.round(daily.temperature_2m_min[dayIndex]);
+        const precip = daily.precipitation_sum[dayIndex] || 0;
+        const windMax = daily.wind_speed_10m_max ? Math.round(daily.wind_speed_10m_max[dayIndex]) : 0;
+        
+        const startHour = dayIndex * 24;
+        const endHour = startHour + 24;
+        const hourlyData = [];
+        
+        for (let h = startHour; h < endHour && h < hourly.time.length; h++) {
+            const hourTime = new Date(hourly.time[h]);
+            const hourStr = hourTime.getHours().toString().padStart(2, '0') + ':00';
+            const hourTemp = Math.round(hourly.temperature_2m[h]);
+            const hourInfo = getWeatherInfo(hourly.weathercode[h]);
+            const hourPrecip = hourly.precipitation[h] || 0;
+            
+            hourlyData.push({
+                time: hourStr,
+                temp: hourTemp,
+                icon: hourInfo.emoji,
+                precip: hourPrecip
+            });
+        }
+        
+        const modalHTML = `
+            <div class="modal-overlay" onclick="closeModal()">
+                <div class="modal-content" onclick="event.stopPropagation()">
+                    <button class="modal-close" onclick="closeModal()">✕</button>
+                    <h2 style="margin-bottom:10px; text-align:center;">${dayName}</h2>
+                    <div style="font-size:56px; text-align:center; margin:10px 0;">${dayInfo.emoji}</div>
+                    <div style="font-size:28px; font-weight:700; text-align:center; margin-bottom:20px;">
+                        ${minTemp > 0 ? '+' : ''}${minTemp}° / ${maxTemp > 0 ? '+' : ''}${maxTemp}°
                     </div>
-                    <div style="background:var(--bg-soft); padding:15px; border-radius:12px; text-align:center;">
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">💨 Ветер</div>
-                        <div style="font-size:20px; font-weight:600;">до ${windMax} км/ч</div>
-                    </div>
-                </div>
-                
-                <h3 style="margin-bottom:15px; font-size:16px;">Почасовой прогноз</h3>
-                <div style="max-height:35vh; overflow-y:auto; padding-right:5px;">
-                    ${hourlyData.map(h => `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-color, rgba(255,255,255,0.1));">
-                            <div style="font-weight:500; width:50px;">${h.time}</div>
-                            <div style="font-size:24px; width:40px; text-align:center;">${h.icon}</div>
-                            <div style="font-weight:600; width:40px; text-align:right;">${h.temp > 0 ? '+' : ''}${h.temp}°</div>
-                            <div style="font-size:12px; color:var(--text-muted); width:60px; text-align:right;">${h.precip > 0 ? h.precip.toFixed(1) + ' мм' : '—'}</div>
+                    
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:25px;">
+                        <div style="background:var(--bg-soft); padding:15px; border-radius:12px; text-align:center;">
+                            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">🌧 Осадки</div>
+                            <div style="font-size:20px; font-weight:600;">${precip.toFixed(1)} мм</div>
                         </div>
-                    `).join('')}
+                        <div style="background:var(--bg-soft); padding:15px; border-radius:12px; text-align:center;">
+                            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">💨 Ветер</div>
+                            <div style="font-size:20px; font-weight:600;">до ${windMax} км/ч</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-bottom:15px; font-size:16px;">Почасовой прогноз</h3>
+                    <div style="max-height:35vh; overflow-y:auto; padding-right:5px;">
+                        ${hourlyData.map(h => `
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-color, rgba(255,255,255,0.1));">
+                                <div style="font-weight:500; width:50px;">${h.time}</div>
+                                <div style="font-size:24px; width:40px; text-align:center;">${h.icon}</div>
+                                <div style="font-weight:600; width:40px; text-align:right;">${h.temp > 0 ? '+' : ''}${h.temp}°</div>
+                                <div style="font-size:12px; color:var(--text-muted); width:60px; text-align:right;">${h.precip > 0 ? h.precip.toFixed(1) + ' мм' : '—'}</div>
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
             </div>
-        </div>
-    `;
-    
-    // Добавляем окно на страницу
-    const modalDiv = document.createElement('div');
-    modalDiv.id = 'dayModal';
-    modalDiv.innerHTML = modalHTML;
-    document.body.appendChild(modalDiv);
-}
-
-function closeModal() {
-    vibrate('light');
-    const modal = document.getElementById('dayModal');
-    if (modal) modal.remove();
-}
-function shareWeather() {
-    if (!currentLocation) return;
-    
-    const current = window.lastWeatherData?.current;
-    if (!current) return;
-    
-    const temp = Math.round(current.temperature_2m);
-    const info = getWeatherInfo(current.weathercode);
-    const cityName = currentLocation.name;
-    
-    // Формируем красивый текст
-    const shareText = `🌤 Погода в ${cityName}\n\n${info.emoji} ${info.desc}\n🌡 ${temp > 0 ? '+' : ''}${temp}°C\n\nОткрыть приложение: ${window.location.href}`;
-    
-    // Пробуем нативное "Поделиться" (работает на телефонах)
-    if (navigator.share) {
-        navigator.share({
-            title: `Погода в ${cityName}`,
-            text: shareText,
-            url: window.location.href
-        }).catch(err => console.log('Share canceled'));
-    } else {
-        // Если не доступно - копируем в буфер
-        navigator.clipboard.writeText(shareText).then(() => {
-            vibrate('success');
-            alert('✅ Скопировано! Теперь вставьте в чат.');
-        }).catch(() => {
-            alert('Не удалось скопировать. Текст: ' + shareText);
-        });
+        `;
+        
+        const modalDiv = document.createElement('div');
+        modalDiv.id = 'dayModal';
+        modalDiv.innerHTML = modalHTML;
+        document.body.appendChild(modalDiv);
     }
-}
+
+    function closeModal() {
+        vibrate('light');
+        const modal = document.getElementById('dayModal');
+        if (modal) modal.remove();
+    }
+    
+    function shareWeather() {
+        if (!currentLocation) return;
+        
+        const current = window.lastWeatherData?.current;
+        if (!current) return;
+        
+        const temp = Math.round(current.temperature_2m);
+        const info = getWeatherInfo(current.weathercode);
+        const cityName = currentLocation.name;
+        
+        const shareText = `🌤 Погода в ${cityName}\n\n${info.emoji} ${info.desc}\n🌡 ${temp > 0 ? '+' : ''}${temp}°C\n\nОткрыть приложение: ${window.location.href}`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: `Погода в ${cityName}`,
+                text: shareText,
+                url: window.location.href
+            }).catch(err => console.log('Share canceled'));
+        } else {
+            navigator.clipboard.writeText(shareText).then(() => {
+                vibrate('success');
+                alert('✅ Скопировано! Теперь вставьте в чат.');
+            }).catch(() => {
+                alert('Не удалось скопировать. Текст: ' + shareText);
+            });
+        }
+    }
+    
     function toggleFavorite() {
         if (!currentLocation) return;
         if (isFavorite(currentLocation.lat, currentLocation.lon)) {
@@ -1309,7 +1300,7 @@ function shareWeather() {
     async function fetchWeather(latitude, longitude) {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}`
             + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weathercode,wind_speed_10m,surface_pressure`
-            + `+ `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max`
+            + `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max`
             + `&hourly=precipitation_probability,temperature_2m,precipitation`
             + `&timezone=auto&forecast_days=7`;
         const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`;
@@ -1345,68 +1336,62 @@ function shareWeather() {
     }
 
     async function getWeatherByGeo() {
-    const resultDiv = document.getElementById('result');
-    
-    if (!navigator.geolocation) {
-        resultDiv.innerHTML = '<p class="error">Геолокация не поддерживается.</p>';
-        return;
-    }
-
-    // Показываем минимальное сообщение
-    resultDiv.innerHTML = '<p class="loading">📍 Определяю...</p>';
-
-    navigator.geolocation.getCurrentPosition(
-        async (position) => {
-            const { latitude, longitude } = position.coords;
-            
-            // Проверяем кэш — если уже загружали эту локацию, не делаем reverse geocoding
-            const cachedCity = localStorage.getItem('last_geo_city');
-            const cachedCoords = localStorage.getItem('last_geo_coords');
-            
-            let cityName = 'Ваше местоположение';
-            let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            
-            if (cachedCoords === `${latitude},${longitude}` && cachedCity) {
-                // Используем кэшированное название города
-                cityName = cachedCity;
-                const cachedTz = localStorage.getItem('last_geo_timezone');
-                if (cachedTz) timezone = cachedTz;
-            } else {
-                // Получаем название города
-                try {
-                    const reverseUrl = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ru`;
-                    const reverseResp = await fetch(reverseUrl);
-                    const reverseData = await reverseResp.json();
-                    if (reverseData.results && reverseData.results.length > 0) {
-                        const r = reverseData.results[0];
-                        cityName = `${r.name}${r.country ? ', ' + r.country : ''}`;
-                        if (r.timezone) timezone = r.timezone;
-                        
-                        // Сохраняем в кэш
-                        localStorage.setItem('last_geo_city', cityName);
-                        localStorage.setItem('last_geo_coords', `${latitude},${longitude}`);
-                        localStorage.setItem('last_geo_timezone', timezone);
-                    }
-                } catch (e) { console.log('Не удалось получить название города'); }
-            }
-
-            try {
-                const data = await fetchWeather(latitude, longitude);
-                currentLocation = { name: cityName, lat: latitude, lon: longitude, timezone };
-                renderWeather(data, cityName, timezone);
-            } catch (error) {
-                resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
-            }
-        },
-        (error) => {
-            let msg = 'Не удалось определить местоположение.';
-            if (error.code === 1) msg = 'Доступ к геолокации запрещён.';
-            resultDiv.innerHTML = `<p class="error">${msg}</p>`;
-        },
-        { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
-    );
-}
+        const resultDiv = document.getElementById('result');
         
+        if (!navigator.geolocation) {
+            resultDiv.innerHTML = '<p class="error">Геолокация не поддерживается.</p>';
+            return;
+        }
+
+        resultDiv.innerHTML = '<p class="loading">📍 Определяю...</p>';
+
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                
+                const cachedCity = localStorage.getItem('last_geo_city');
+                const cachedCoords = localStorage.getItem('last_geo_coords');
+                
+                let cityName = 'Ваше местоположение';
+                let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                
+                if (cachedCoords === `${latitude},${longitude}` && cachedCity) {
+                    cityName = cachedCity;
+                    const cachedTz = localStorage.getItem('last_geo_timezone');
+                    if (cachedTz) timezone = cachedTz;
+                } else {
+                    try {
+                        const reverseUrl = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ru`;
+                        const reverseResp = await fetch(reverseUrl);
+                        const reverseData = await reverseResp.json();
+                        if (reverseData.results && reverseData.results.length > 0) {
+                            const r = reverseData.results[0];
+                            cityName = `${r.name}${r.country ? ', ' + r.country : ''}`;
+                            if (r.timezone) timezone = r.timezone;
+                            
+                            localStorage.setItem('last_geo_city', cityName);
+                            localStorage.setItem('last_geo_coords', `${latitude},${longitude}`);
+                            localStorage.setItem('last_geo_timezone', timezone);
+                        }
+                    } catch (e) { console.log('Не удалось получить название города'); }
+                }
+
+                try {
+                    const data = await fetchWeather(latitude, longitude);
+                    currentLocation = { name: cityName, lat: latitude, lon: longitude, timezone };
+                    renderWeather(data, cityName, timezone);
+                } catch (error) {
+                    resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
+                }
+            },
+            (error) => {
+                let msg = 'Не удалось определить местоположение.';
+                if (error.code === 1) msg = 'Доступ к геолокации запрещён.';
+                resultDiv.innerHTML = `<p class="error">${msg}</p>`;
+            },
+            { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+        );
+    }
 
     setInterval(() => {
         document.querySelectorAll('.fav-time').forEach(el => {
@@ -1422,16 +1407,9 @@ function shareWeather() {
     requestNotificationPermission();
     renderFavorites();
     const initialFavs = getFavorites();
-if (initialFavs.length > 0) {
-    loadFavorite(initialFavs[0].lat, initialFavs[0].lon, initialFavs[0].name, initialFavs[0].timezone);
-} else {
-    // Если нет избранных городов — автоматически определяем геолокацию
-    const geoAllowed = localStorage.getItem('geo_auto_enabled');
-    if (!geoAllowed && navigator.geolocation) {
-        localStorage.setItem('geo_auto_enabled', 'true');
-        getWeatherByGeo();
+    if (initialFavs.length > 0) {
+        loadFavorite(initialFavs[0].lat, initialFavs[0].lon, initialFavs[0].name, initialFavs[0].timezone);
     }
-}
 </script>
 
 </body>
