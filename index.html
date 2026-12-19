@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#764ba2">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">Геолокация не поддерживается вашим браузером
     <meta name="apple-mobile-web-app-title" content="Погода">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Прогноз погоды с графиками, качеством воздуха и уведомлениями">
@@ -1309,9 +1309,9 @@ function shareWeather() {
     async function fetchWeather(latitude, longitude) {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}`
             + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weathercode,wind_speed_10m,surface_pressure`
-            + `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset`
+            + `+ `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max`
             + `&hourly=precipitation_probability,temperature_2m,precipitation`
-            + `&timezone=auto&forecast_days=2`;
+            + `&timezone=auto&forecast_days=7`;
         const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`;
         const [weatherResp, airResp] = await Promise.all([
             fetch(weatherUrl).then(r => r.ok ? r.json() : Promise.reject('Weather API error')),
@@ -1406,46 +1406,7 @@ function shareWeather() {
         { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
     );
 }
-        const resultDiv = document.getElementById('result');
-        if (!navigator.geolocation) {
-            resultDiv.innerHTML = '<p class="error">Геолокация не поддерживается вашим браузером.</p>';
-            return;
-        }
-        resultDiv.innerHTML = '<p class="loading">Определяю местоположение...</p>';
-        navigator.geolocation.getCurrentPosition(
-            async (position) => {
-                const { latitude, longitude } = position.coords;
-                try {
-                    resultDiv.innerHTML = '<p class="loading">Загружаю погоду...</p>';
-                    let cityName = 'Ваше местоположение';
-                    let timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-                    try {
-                        const reverseUrl = `https://geocoding-api.open-meteo.com/v1/reverse?latitude=${latitude}&longitude=${longitude}&language=ru`;
-                        const reverseResp = await fetch(reverseUrl);
-                        const reverseData = await reverseResp.json();
-                        if (reverseData.results && reverseData.results.length > 0) {
-                            const r = reverseData.results[0];
-                            cityName = `${r.name}${r.country ? ', ' + r.country : ''}`;
-                            if (r.timezone) timezone = r.timezone;
-                        }
-                    } catch (e) { console.log('Не удалось получить название города'); }
-                    const data = await fetchWeather(latitude, longitude);
-                    currentLocation = { name: cityName, lat: latitude, lon: longitude, timezone };
-                    renderWeather(data, cityName, timezone);
-                } catch (error) {
-                    resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
-                }
-            },
-            (error) => {
-                let msg = 'Не удалось определить местоположение.';
-                if (error.code === 1) msg = 'Вы запретили доступ к геолокации.';
-                if (error.code === 2) msg = 'Координаты недоступны.';
-                if (error.code === 3) msg = 'Превышено время ожидания.';
-                resultDiv.innerHTML = `<p class="error">${msg}</p>`;
-            },
-            { enableHighAccuracy: false, timeout: 10000 }
-        );
-    }
+        
 
     setInterval(() => {
         document.querySelectorAll('.fav-time').forEach(el => {
