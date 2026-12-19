@@ -1050,23 +1050,25 @@ function getLocalDate(timezone) {
         const daylight = calculateDaylight(daily.sunrise[0], daily.sunset[0]);
 
         let forecastHTML = '';
-        for (let i = 0; i < daily.time.length; i++) {
-            const date = new Date(daily.time[i]);
-            const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
-            const dayInfo = getWeatherInfo(daily.weathercode[i]);
-            const max = Math.round(daily.temperature_2m_max[i]);
-            const min = Math.round(daily.temperature_2m_min[i]);
-            forecastHTML += `
-                <div class="forecast-day">
-                    <div class="day-name">${dayName}</div>
-                    <div class="day-icon">${dayInfo.emoji}</div>
-                    <div class="day-temp">
-                        ${max > 0 ? '+' : ''}${max}°
-                        <span class="min">/ ${min > 0 ? '+' : ''}${min}°</span>
-                    </div>
-                </div>
-            `;
-        }
+for (let i = 0; i < daily.time.length; i++) {
+    const date = new Date(daily.time[i]);
+    const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
+    const dayInfo = getWeatherInfo(daily.weathercode[i]);
+    const max = Math.round(daily.temperature_2m_max[i]);
+    const min = Math.round(daily.temperature_2m_min[i]);
+    
+    // Добавили onclick и cursor: pointer
+    forecastHTML += `
+        <div class="forecast-day" onclick="showDayForecast(${i})" style="cursor: pointer;">
+            <div class="day-name">${dayName}</div>
+            <div class="day-icon">${dayInfo.emoji}</div>
+            <div class="day-temp">
+                ${max > 0 ? '+' : ''}${max}°
+                <span class="min">/ ${min > 0 ? '+' : ''}${min}°</span>
+            </div>
+        </div>
+    `;
+}
 // Показываем кнопку "Поделиться"
 document.getElementById('shareBtn').style.display = 'block';
         const favBtn = currentLocation ? `
