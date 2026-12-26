@@ -1300,8 +1300,8 @@
     async function fetchWeather(latitude, longitude) {
         const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}`
             + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weathercode,wind_speed_10m,surface_pressure`
-            + `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max`
-            + `&hourly=precipitation_probability,temperature_2m,precipitation`
+            + `&daily=weathercode,temperature_2m_max,temperature_2m_min,sunrise,sunset,wind_speed_10m_max,precipitation_sum`
+            + `&hourly=precipitation_probability,temperature_2m,precipitation,weathercode`
             + `&timezone=auto&forecast_days=7`;
         const airQualityUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide`;
         const [weatherResp, airResp] = await Promise.all([
