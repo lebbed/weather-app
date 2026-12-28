@@ -1308,24 +1308,28 @@
         return { ...weatherResp, airQuality: airResp };
     }
 
-    async function getWeatherByCity() {
+       async function getWeatherByCity() {
         const city = cityInput.value.trim();
         const resultDiv = document.getElementById('result');
         if (!city) { resultDiv.innerHTML = '<p class="error">Введите название города</p>'; return; }
         hideAutocomplete();
         resultDiv.innerHTML = '<p class="loading">Загружаю...</p>';
         try {
-            const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ru&format=json`;
+            const geoUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=jsonv2&limit=1&accept-language=ru`;
             const geoResponse = await fetch(geoUrl);
             const geoData = await geoResponse.json();
-            if (!geoData.results) {
+            if (!geoData || !geoData.length) {
                 resultDiv.innerHTML = '<p class="error">Город не найден. Проверьте название.</p>';
                 return;
             }
-            const { latitude, longitude, name, country, timezone } = geoData.results[0];
+            const r = geoData[0];
+            const latitude = parseFloat(r.lat);
+            const longitude = parseFloat(r.lon);
+            const name = r.name || r.display_name.split(',')[0];
             const data = await fetchWeather(latitude, longitude);
-            currentLocation = { name: `${name}${country ? ', ' + country : ''}`, lat: latitude, lon: longitude, timezone };
-            renderWeather(data, currentLocation.name, timezone);
+            const tz = data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+            currentLocation = { name, lat: latitude, lon: longitude, timezone: tz };
+            renderWeather(data, name, tz);
         } catch (error) {
             console.error(error);
             resultDiv.innerHTML = '<p class="error">Ошибка сети. Проверьте интернет.</p>';
