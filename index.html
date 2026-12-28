@@ -743,30 +743,13 @@
 
     async function searchCities(query) {
         try {
-            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5&accept-language=ru&countrycodes=ru`;
-const response = await fetch(url);
-const data = await response.json();
-
-const list = document.getElementById('autocompleteList');
-list.innerHTML = '';
-
-data.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'autocomplete-item';
-    div.textContent = item.display_name;
-    div.onclick = () => {
-        cityInput.value = item.display_name.split(',')[0];
-        currentLocation = {
-            name: item.display_name.split(',')[0],
-            lat: parseFloat(item.lat),
-            lon: parseFloat(item.lon),
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
-        };
-        hideAutocomplete();
-        getWeatherByCity();
-    };
-    list.appendChild(div);
-});
+            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=ru&format=json`;
+            const response = await fetch(url);
+            const data = await response.json();
+            autocompleteResults = data.results || [];
+            renderAutocomplete();
+        } catch (e) { console.error(e); }
+    }
 
     function renderAutocomplete() {
         if (autocompleteResults.length === 0) { hideAutocomplete(); return; }
