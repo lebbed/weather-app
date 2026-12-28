@@ -748,7 +748,7 @@
             const data = await response.json();
             autocompleteResults = (data || []).map(item => {
                 const parts = item.display_name.split(',');
-                const region = parts.find(p => /область|край|республика|автономн|город/i.test(p)) || parts[1] || '';
+                const region = parts.find(p => /область|край|республика/i.test(p)) || '';
                 return {
                     name: item.name || parts[0].trim(),
                     country: region.trim(),
