@@ -1264,7 +1264,7 @@
         const lat = currentLocation.lat;
         const lon = currentLocation.lon;
         const zoom = 7;
-        const mapUrl = `https://www.rainviewer.com/map.html?loc=${lat},${lon},${zoom}&c=1&oFa=0&oAp=0&cs=1&sm=1&sn=1`;
+        const mapUrl = `https://embed.windy.com/embed2.html?lat=${lat}&lon=${lon}&zoom=8&detailLat=${lat}&detailLon=${lon}&overlay=rain&product=ecmwf&menu=s&calendar=now&pressure=0&windType=wind&windSpeed=0&units=metric&tempc=true&cc=0&cd=0&cds=0&dw=1&ds=0&wd=0&wc=0&fc=0&br=0&nr=0&cr=0&sr=0&tr=0`;
         
         const modalHTML = `
             <div class="modal-overlay" onclick="closeModal()">
