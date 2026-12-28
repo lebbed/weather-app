@@ -352,12 +352,14 @@
         @keyframes fadeIn { to { opacity: 1; } }
         @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
-        .forecast { margin-top: 25px; display: flex; justify-content: space-between; gap: 6px; }
-        .forecast-day {
-            flex: 1; background: var(--bg-soft); padding: 10px 4px;
-            border-radius: 12px; text-align: center;
-            transition: all 0.2s ease;
-        }
+    .forecast { margin-top: 25px; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 5px; }
+    .forecast::-webkit-scrollbar { height: 4px; }
+    .forecast::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+            .forecast-day {
+        flex: 0 0 60px; background: var(--bg-soft); padding: 10px 4px;
+        border-radius: 12px; text-align: center;
+        transition: all 0.2s ease;
+    }
         .forecast-day:hover { 
             background: var(--bg-card); 
             transform: translateY(-3px); 
