@@ -1,6 +1,6 @@
-const CACHE_NAME = 'weather-app-v1';
+const CACHE_NAME = 'weather-app-v3';
 const STATIC_ASSETS = [
-    './weather.html',
+    './index.html',
     './sw.js'
 ];
 
