@@ -369,6 +369,7 @@
             transform: scale(0.95); 
         }
         .forecast-day .day-name { font-size: 12px; color: var(--text-muted); font-weight: bold; }
+        .forecast-day .day-date { font-size: 10px; color: var(--text-muted); font-weight: normal; opacity: 0.7; margin-top: 1px; }
         .forecast-day .day-icon { font-size: 28px; margin: 5px 0; }
         .forecast-day .day-temp { font-size: 13px; color: var(--text-primary); }
         .forecast-day .day-temp .min { color: var(--text-muted); }
@@ -1117,13 +1118,14 @@
         for (let i = 0; i < daily.time.length; i++) {
             const date = new Date(daily.time[i]);
             const dayName = i === 0 ? 'Сегодня' : weekDays[date.getDay()];
+            const dateLabel = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).format(date).replace('.', '');
             const dayInfo = getWeatherInfo(daily.weathercode[i]);
             const max = Math.round(daily.temperature_2m_max[i]);
             const min = Math.round(daily.temperature_2m_min[i]);
             
             forecastHTML += `
                 <div class="forecast-day" onclick="showDayForecast(${i})" style="cursor: pointer;">
-                    <div class="day-name">${dayName}</div>
+                    <div class="day-name">${dayName}<div class="day-date">${dateLabel}</div></div>
                     <div class="day-icon">${dayInfo.emoji}</div>
                     <div class="day-temp">
                         ${max > 0 ? '+' : ''}${max}°
