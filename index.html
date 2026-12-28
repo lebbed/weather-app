@@ -1064,7 +1064,7 @@
         `;
     }
 
-    function renderWeather(data, cityName, timezone) {
+    function renderWeather(data, cityName, timezone) {timezone = data.timezone || timezone;
         const current = data.current;
         window.lastWeatherData = data;
         const daily = data.daily;
