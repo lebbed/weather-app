@@ -741,12 +741,22 @@
         items.forEach((item, i) => item.classList.toggle('selected', i === selectedAutocompleteIndex));
     }
 
-    async function searchCities(query) {
+        async function searchCities(query) {
         try {
-            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=ru&format=json`;
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=5&accept-language=ru&countrycodes=ru`;
             const response = await fetch(url);
             const data = await response.json();
-            autocompleteResults = data.results || [];
+            autocompleteResults = (data || []).map(item => {
+                const parts = item.display_name.split(',');
+                const region = parts.find(p => /область|край|республика|автономн|город/i.test(p)) || parts[1] || '';
+                return {
+                    name: item.name || parts[0].trim(),
+                    country: region.trim(),
+                    latitude: parseFloat(item.lat),
+                    longitude: parseFloat(item.lon),
+                    timezone: ''
+                };
+            });
             renderAutocomplete();
         } catch (e) { console.error(e); }
     }
