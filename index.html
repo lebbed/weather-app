@@ -60,7 +60,7 @@
             background-position: center;
             background-repeat: no-repeat;
             background-attachment: fixed;
-            transition: background-image 1.5s ease;
+            transition: background-image 1.5s ease, background-color 0.5s ease;
         }
         body::before {
             content: '';
@@ -90,6 +90,9 @@
             max-width: 420px;
             margin-top: 20px;
             border: 1px solid rgba(255,255,255,0.1);
+                   .weather-card, .details, .sun-info, .daylight, .aqi-block, .precipitation-block, .temp-chart-block, .precip-chart-block, .forecast-day, .modal-content, .autocomplete-list, .autocomplete-item, .fav-chip, input, button, .theme-toggle, .install-btn, .offline-banner, .precip-warning, .precip-hour {
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
         }
 
         .theme-toggle {
