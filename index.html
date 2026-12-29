@@ -459,7 +459,7 @@
     </div>
     <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
     <button class="share-btn" onclick="vibrate('medium'); shareWeather()" id="shareBtn" style="display:none;">📤 Поделиться</button>
-   <button class="geo-btn" onclick="vibrate('medium'); showPrecipMap()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🗺 Карта осадков</button>
+  
     
     <div id="result"></div>
 </div>
@@ -1274,106 +1274,7 @@
         modalDiv.innerHTML = modalHTML;
         document.body.appendChild(modalDiv);
     }
-       function showPrecipMap() {
-        if (!currentLocation) { alert('Сначала выберите город'); return; }
-        
-        const data = window.lastWeatherData;
-        if (!data || !data.hourly) { alert('Нет данных прогноза'); return; }
-        
-        const lat = currentLocation.lat;
-        const lon = currentLocation.lon;
-        const hourly = data.hourly;
-        
-        // Создаём модалку fullscreen
-        const modal = document.createElement('div');
-        modal.id = 'dayModal';
-        modal.style.cssText = 'position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#0b0b12;';
-        
-        modal.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;">
-                <span style="font-weight:700;font-size:16px;">🗺 Прогноз осадков · ${currentLocation.name.split(',')[0]}</span>
-                <button onclick="closeModal()" style="background:rgba(255,255,255,.25);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;">✕</button>
-            </div>
-            <div id="mapContainer" style="flex:1;width:100%;"></div>
-        `;
-        
-        document.body.appendChild(modal);
-        
-        // Инициализируем карту
-        setTimeout(() => {
-            const map = L.map('mapContainer', { zoomControl: false }).setView([lat, lon], 9);
-            
-            // Светлая подложка
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                attribution: '© OpenStreetMap © CARTO',
-                maxZoom: 19
-            }).addTo(map);
-            
-            // Маркер города
-            L.marker([lat, lon]).addTo(map)
-                .bindPopup(`<b>${currentLocation.name.split(',')[0]}</b>`)
-                .openPopup();
-            
-            // Цветовая шкала осадков
-            function getPrecipColor(mm) {
-                if (mm === 0) return 'transparent';
-                if (mm < 0.5) return '#90EE90';      // светло-зелёный (морось)
-                if (mm < 2.5) return '#32CD32';      // зелёный (слабый дождь)
-                if (mm < 7.5) return '#FFD700';      // жёлтый (умеренный)
-                if (mm < 15) return '#FF8C00';       // оранжевый (сильный)
-                return '#FF0000';                     // красный (очень сильный)
-            }
-            
-            // Рисуем «волны» прогноза на 12 часов
-            const now = new Date();
-            let startIndex = 0;
-            for (let i = 0; i < hourly.time.length; i++) {
-                if (new Date(hourly.time[i]) >= now) { startIndex = i; break; }
-            }
-            
-            const maxHours = Math.min(12, hourly.time.length - startIndex);
-            
-            for (let i = 0; i < maxHours; i++) {
-                const hourIndex = startIndex + i;
-                const precip = hourly.precipitation[hourIndex] || 0;
-                const color = getPrecipColor(precip);
-                
-                if (precip > 0) {
-                    const radius = (i + 1) * 15000; // радиус растёт с каждым часом (15 км)
-                    const circle = L.circle([lat, lon], {
-                        radius: radius,
-                        color: color,
-                        fillColor: color,
-                        fillOpacity: 0.25,
-                        weight: 2,
-                        opacity: 0.6
-                    }).addTo(map);
-                    
-                    // Анимация появления
-                    setTimeout(() => {
-                        circle.setStyle({ fillOpacity: 0.35, opacity: 0.8 });
-                    }, i * 300);
-                }
-            }
-            
-            // Легенда
-            const legend = L.control({ position: 'bottomright' });
-            legend.onAdd = function() {
-                const div = L.DomUtil.create('div', 'legend');
-                div.style.cssText = 'background:white;padding:10px;border-radius:8px;font-size:12px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.2);';
-                div.innerHTML = `
-                    <b>Интенсивность</b><br>
-                    <span style="color:#90EE90;">●</span> Морось<br>
-                    <span style="color:#32CD32;">●</span> Слабый дождь<br>
-                    <span style="color:#FFD700;">●</span> Умеренный<br>
-                    <span style="color:#FF8C00;">●</span> Сильный<br>
-                    <span style="color:#FF0000;">●</span> Очень сильный
-                `;
-                return div;
-            };
-            legend.addTo(map);
-        }, 100);
-    }
+       
     function closeModal() {
         vibrate('light');
         const modal = document.getElementById('dayModal');
