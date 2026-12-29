@@ -627,13 +627,19 @@
             }).format(new Date());
         } catch { return '--'; }
     }
-    function formatSunTime(isoString, timezone) {
+        function formatSunTime(isoString, timezone) {
         try {
             const date = new Date(isoString);
-            return new Intl.DateTimeFormat('ru-RU', {
+            console.log('formatSunTime:', isoString, 'timezone:', timezone);
+            const result = new Intl.DateTimeFormat('ru-RU', {
                 timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false
             }).format(date);
-        } catch { return '--:--'; }
+            console.log('Результат:', result);
+            return result;
+        } catch (e) { 
+            console.error('Ошибка formatSunTime:', e);
+            return '--:--'; 
+        }
     }
 
     function calculateDaylight(sunrise, sunset) {
@@ -1138,7 +1144,12 @@
             loadCity(currentLocation.lat, currentLocation.lon, currentLocation.name, currentLocation.timezone);
         }
     }
-    function renderWeather(data, cityName, timezone) {timezone = data.timezone || timezone;
+        function renderWeather(data, cityName, timezone) {
+        timezone = data.timezone || timezone;
+        if (!timezone || timezone === 'auto') {
+            timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        }
+        console.log('Используется timezone:', timezone);
         const current = data.current;
         window.lastWeatherData = data;
         const daily = data.daily;
