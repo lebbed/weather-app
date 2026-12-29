@@ -627,19 +627,11 @@
             }).format(new Date());
         } catch { return '--'; }
     }
-        function formatSunTime(isoString, timezone) {
-        try {
-            const date = new Date(isoString);
-            console.log('formatSunTime:', isoString, 'timezone:', timezone);
-            const result = new Intl.DateTimeFormat('ru-RU', {
-                timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false
-            }).format(date);
-            console.log('Результат:', result);
-            return result;
-        } catch (e) { 
-            console.error('Ошибка formatSunTime:', e);
-            return '--:--'; 
-        }
+            function formatSunTime(isoString, timezone) {
+        if (!isoString) return '--:--';
+        const t = isoString.split('T')[1];
+        if (t && t.length >= 5) return t.slice(0, 5);
+        return '--:--';
     }
 
     function calculateDaylight(sunrise, sunset) {
