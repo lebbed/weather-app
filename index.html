@@ -448,7 +448,10 @@
         <button id="days7" onclick="setForecastDays(7)" style="padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:#fff;transition:.2s;">7 дней</button>
         <button id="days16" onclick="setForecastDays(16)" style="padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer;border:2px solid var(--accent);background:transparent;color:var(--text-primary);transition:.2s;">16 дней</button>
     </div>
-
+    <div id="historyBlock" class="favorites" style="display: none;">
+        <div class="favorites-title">🕘 Недавние</div>
+        <div id="historyList" class="favorites-list"></div>
+    </div>
     <div id="favoritesBlock" class="favorites" style="display: none;">
         <div class="favorites-title">⭐ Избранные города <span style="font-size:11px;opacity:0.7">(перетащите для изменения порядка)</span></div>
         <div id="favoritesList" class="favorites-list"></div>
@@ -489,6 +492,8 @@
     }
     
     const STORAGE_KEY = 'weather_favorites';
+   const HISTORY_KEY = 'weather_search_history';
+    const MAX_HISTORY = 10;
     let currentLocation = null;
     window.lastWeatherData = null;
     let draggedElement = null;
@@ -541,7 +546,41 @@
         localStorage.setItem('weather_theme', isDark ? 'dark' : 'light');
         document.querySelector('.theme-toggle').textContent = isDark ? '☀️' : '🌙';
     }
-
+    function getSearchHistory() {
+        try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+        catch { return []; }
+    }
+    function saveSearchHistory(list) { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); }
+    function addToHistory(location) {
+        if (!location || !location.name) return;
+        let list = getSearchHistory();
+        list = list.filter(h => !(h.lat === location.lat && h.lon === location.lon));
+        list.unshift({ name: location.name, lat: location.lat, lon: location.lon, timezone: location.timezone });
+        if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
+        saveSearchHistory(list);
+        renderSearchHistory();
+    }
+    function removeFromHistory(lat, lon) {
+        const list = getSearchHistory().filter(h => !(h.lat === lat && h.lon === lon));
+        saveSearchHistory(list);
+        renderSearchHistory();
+    }
+    function renderSearchHistory() {
+        const block = document.getElementById('historyBlock');
+        const list = document.getElementById('historyList');
+        const history = getSearchHistory();
+        if (history.length === 0) {
+            block.style.display = 'none';
+            return;
+        }
+        block.style.display = 'block';
+        list.innerHTML = history.map(h => `
+            <div class="fav-chip" style="background:linear-gradient(135deg,#43e97b,#38f9d7);color:#333;">
+                <span class="fav-name" style="cursor:pointer;" onclick="vibrate('light'); loadCity(${h.lat}, ${h.lon}, '${h.name.replace(/'/g, "\\'")}', '${h.timezone || ''}')">${h.name}</span>
+                <button class="fav-remove" onclick="event.stopPropagation(); vibrate('soft'); removeFromHistory(${h.lat}, ${h.lon})" style="color:#333;">✕</button>
+            </div>
+        `).join('');
+    }
     function getFavorites() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
         catch { return []; }
@@ -820,6 +859,7 @@
         try {
             const data = await fetchWeather(lat, lon);
             currentLocation = { name, lat, lon, timezone };
+            addToHistory({ name, lat, lon, timezone });
             renderWeather(data, name, timezone);
         } catch (error) {
             resultDiv.innerHTML = '<p class="error">Ошибка загрузки погоды.</p>';
@@ -1514,6 +1554,7 @@
             const data = await fetchWeather(latitude, longitude);
             const tz = data.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
             currentLocation = { name, lat: latitude, lon: longitude, timezone: tz };
+            addToHistory({ name, lat: latitude, lon: longitude, timezone: tz });
             renderWeather(data, name, tz);
         } catch (error) {
             console.error(error);
@@ -1589,6 +1630,7 @@
         }
     }, 60000);
     setForecastDays(forecastDays);
+   renderSearchHistory();
     initTheme();
     requestNotificationPermission();
     renderFavorites();
