@@ -12,6 +12,7 @@
     <meta name="description" content="Прогноз погоды с графиками, качеством воздуха и уведомлениями">
    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+   <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <title>🌤 Погода</title>
     
@@ -459,6 +460,7 @@
     </div>
     <button class="geo-btn" onclick="vibrate('medium'); getWeatherByGeo()">📍 Моё местоположение</button>
     <button class="share-btn" onclick="vibrate('medium'); shareWeather()" id="shareBtn" style="display:none;">📤 Поделиться</button>
+   <button class="share-btn" onclick="vibrate('medium'); shareWeatherCard()" id="cardBtn" style="display:none;background:linear-gradient(135deg,#f093fb 0%,#f5576c 100%);">🖼 Карточка</button>
   
     
     <div id="result"></div>
@@ -1136,6 +1138,7 @@
         }
         
         document.getElementById('shareBtn').style.display = 'block';
+        document.getElementById('cardBtn').style.display = 'block';
         const favBtn = currentLocation ? `
             <button class="fav-btn ${isFavorite(currentLocation.lat, currentLocation.lon) ? 'added' : ''}" 
                     onclick="toggleFavorite()">
@@ -1378,6 +1381,108 @@
                 alert('Не удалось скопировать. Текст: ' + shareText);
             });
         }
+    }
+       async function shareWeatherCard() {
+        if (!currentLocation || !window.lastWeatherData) return;
+        
+        const data = window.lastWeatherData;
+        const c = data.current;
+        const d = data.daily;
+        const temp = Math.round(c.temperature_2m);
+        const feelsLike = Math.round(c.apparent_temperature);
+        const humidity = c.relative_humidity_2m;
+        const wind = Math.round(c.wind_speed_10m);
+        const pressure = Math.round(c.surface_pressure * 0.75006);
+        const info = getWeatherInfo(c.weathercode);
+        const maxT = Math.round(d.temperature_2m_max[0]);
+        const minT = Math.round(d.temperature_2m_min[0]);
+        const cityName = currentLocation.name.split(',')[0];
+        
+        // Создаём скрытую карточку
+        const card = document.createElement('div');
+        card.id = 'weatherCard';
+        card.style.cssText = 'position:fixed;top:-9999px;left:0;width:400px;padding:30px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:20px;color:#fff;font-family:Segoe UI,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,0.3);';
+        card.innerHTML = `
+            <div style="text-align:center;margin-bottom:20px;">
+                <div style="font-size:14px;opacity:0.85;text-transform:uppercase;letter-spacing:1px;">🌤 Погода</div>
+                <div style="font-size:24px;font-weight:700;margin-top:8px;">${cityName}</div>
+            </div>
+            <div style="text-align:center;margin:30px 0;">
+                <div style="font-size:90px;line-height:1;">${info.emoji}</div>
+                <div style="font-size:72px;font-weight:800;margin:10px 0;">${temp > 0 ? '+' : ''}${temp}°</div>
+                <div style="font-size:18px;opacity:0.9;">${info.desc}</div>
+                <div style="font-size:16px;opacity:0.8;margin-top:8px;">Ощущается как ${feelsLike > 0 ? '+' : ''}${feelsLike}°</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:20px;">
+                <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:12px;text-align:center;">
+                    <div style="font-size:12px;opacity:0.8;">Макс / Мин</div>
+                    <div style="font-size:18px;font-weight:700;margin-top:4px;">${maxT > 0 ? '+' : ''}${maxT}° / ${minT > 0 ? '+' : ''}${minT}°</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:12px;text-align:center;">
+                    <div style="font-size:12px;opacity:0.8;">Ветер</div>
+                    <div style="font-size:18px;font-weight:700;margin-top:4px;">${wind} км/ч</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:12px;text-align:center;">
+                    <div style="font-size:12px;opacity:0.8;">Влажность</div>
+                    <div style="font-size:18px;font-weight:700;margin-top:4px;">${humidity}%</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.15);padding:12px;border-radius:12px;text-align:center;">
+                    <div style="font-size:12px;opacity:0.8;">Давление</div>
+                    <div style="font-size:18px;font-weight:700;margin-top:4px;">${pressure} мм</div>
+                </div>
+            </div>
+            <div style="text-align:center;font-size:11px;opacity:0.6;margin-top:15px;">
+                weather-app · ${new Date().toLocaleDateString('ru-RU')}
+            </div>
+        `;
+        document.body.appendChild(card);
+        
+        // Ждём рендера
+        await new Promise(r => setTimeout(r, 100));
+        
+        try {
+            const canvas = await html2canvas(card, {
+                backgroundColor: null,
+                scale: 2,
+                useCORS: true
+            });
+            
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                
+                // Пытаемся поделиться через Telegram/Web Share API
+                if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'weather.png', { type: 'image/png' })] })) {
+                    try {
+                        await navigator.share({
+                            files: [new File([blob], 'weather.png', { type: 'image/png' })],
+                            title: `Погода в ${cityName}`,
+                            text: `${info.desc}, ${temp > 0 ? '+' : ''}${temp}°C`
+                        });
+                    } catch (e) {
+                        // Если отменили — скачиваем
+                        downloadBlob(blob, `weather-${cityName}.png`);
+                    }
+                } else {
+                    // Fallback: скачиваем
+                    downloadBlob(blob, `weather-${cityName}.png`);
+                }
+            }, 'image/png');
+        } catch (e) {
+            console.error('Ошибка генерации карточки:', e);
+            alert('Не удалось создать карточку');
+        } finally {
+            card.remove();
+        }
+    }
+
+    function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        vibrate('success');
     }
     
     function toggleFavorite() {
